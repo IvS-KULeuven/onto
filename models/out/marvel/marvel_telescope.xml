@@ -1147,6 +1147,36 @@
                 <xhtml xmlns="http://www.w3.org/1999/xhtml"></xhtml>
               </documentation>
             </variable>
+            <variable name="actHA">
+              <type><derived name="AngularPosition" /></type>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="OPC.UA.DA" Value="1" />
+                    <Attribute Name="OPC.UA.DA.Access" Value="1" />
+                    <Attribute Name="TcHmiSymbol.Show" Value="" />
+                  </Attributes>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"></xhtml>
+              </documentation>
+            </variable>
+            <variable name="actParallacticAngle">
+              <type><derived name="AngularPosition" /></type>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="OPC.UA.DA" Value="1" />
+                    <Attribute Name="OPC.UA.DA.Access" Value="1" />
+                    <Attribute Name="TcHmiSymbol.Show" Value="" />
+                  </Attributes>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"></xhtml>
+              </documentation>
+            </variable>
             <variable name="actNasmythPort">
               <type><derived name="TelescopeNasmythPort" /></type>
               <addData>
@@ -1903,6 +1933,34 @@
                 <xhtml xmlns="http://www.w3.org/1999/xhtml">The actual elevation</xhtml>
               </documentation>
             </variable>
+            <variable name="actHA">
+              <type><derived name="AngularPosition" /></type>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="OPC.UA.DA" Value="1" />
+                    <Attribute Name="OPC.UA.DA.Access" Value="1" />
+                  </Attributes>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">The actual hour angle</xhtml>
+              </documentation>
+            </variable>
+            <variable name="actParallacticAngle">
+              <type><derived name="AngularPosition" /></type>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="OPC.UA.DA" Value="1" />
+                    <Attribute Name="OPC.UA.DA.Access" Value="1" />
+                  </Attributes>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">The actual parallactic angle</xhtml>
+              </documentation>
+            </variable>
             <variable name="actNasmythPort">
               <type><derived name="TelescopeNasmythPort" /></type>
               <addData>
@@ -2209,6 +2267,8 @@ model.actAlpha := THIS^.actAlpha;
 model.actDelta := THIS^.actDelta;
 model.actAzi := THIS^.actAzi;
 model.actEle := THIS^.actEle;
+model.actHA := THIS^.actHA;
+model.actParallacticAngle := THIS^.actParallacticAngle;
 model.actNasmythPort := THIS^.actNasmythPort;
 model.actNasmythPortName := THIS^.actNasmythPortName;
 model.targetAlpha := THIS^.targetAlpha;

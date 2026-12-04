@@ -595,6 +595,32 @@
                 <xhtml xmlns="http://www.w3.org/1999/xhtml">TRUE if the fibre view camera should be opened at initialization</xhtml>
               </documentation>
             </variable>
+            <variable name="guideCamSource">
+              <type><derived name="GigECameraSources" /></type>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="TcHmiSymbol.Show" Value="" />
+                  </Attributes>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">GigE camera source for the guide camera</xhtml>
+              </documentation>
+            </variable>
+            <variable name="fvCamSource">
+              <type><derived name="GigECameraSources" /></type>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="TcHmiSymbol.Show" Value="" />
+                  </Attributes>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">GigE camera source for the fibre view camera</xhtml>
+              </documentation>
+            </variable>
             <variable name="temp">
               <type><derived name="FemTempConfig" /></type>
               <addData>
@@ -1656,8 +1682,8 @@ parts.ledHGF( isEnabled := (NOT(stat.init = InitializationStatus.locked)) AND (o
 parts.ledHSF( isEnabled := (NOT(stat.init = InitializationStatus.locked)) AND (operator_ref = OperatorStatus.tech) );
 parts.ledUGF( isEnabled := (NOT(stat.init = InitializationStatus.locked)) AND (operator_ref = OperatorStatus.tech) );
 parts.ledUSF( isEnabled := (NOT(stat.init = InitializationStatus.locked)) AND (operator_ref = OperatorStatus.tech) );
-parts.guideCam();
-parts.fvCam();
+parts.guideCam( source := config_ref.guideCamSource );
+parts.fvCam( source := config_ref.fvCamSource );
 parts.tt(
     isEnabled := (NOT(stat.init = InitializationStatus.locked)) AND (operator_ref = OperatorStatus.tech),
     isSimulated := config_ref.ttSim);

@@ -247,8 +247,8 @@
                 <xhtml xmlns="http://www.w3.org/1999/xhtml">Initial analog gain</xhtml>
               </documentation>
             </variable>
-            <variable name="initBinning">
-              <type><UDINT /></type>
+            <variable name="guideCamOffsetNorth">
+              <type><LREAL /></type>
               <addData>
                 <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
                   <Attributes>
@@ -257,7 +257,20 @@
                 </data>
               </addData>
               <documentation>
-                <xhtml xmlns="http://www.w3.org/1999/xhtml">Initial analog gain</xhtml>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">Offset to apply to the parallactic angle for the guide camera, in degrees</xhtml>
+              </documentation>
+            </variable>
+            <variable name="guideCamSignEast">
+              <type><LREAL /></type>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="TcHmiSymbol.Show" Value="" />
+                  </Attributes>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">either +1 or -1, depending on the orientation of the guide camera in the focal plane</xhtml>
               </documentation>
             </variable>
           </struct>
@@ -399,6 +412,21 @@
               </documentation>
             </variable>
             <variable name="centroidYRelCoo">
+              <type><LREAL /></type>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="OPC.UA.DA" Value="1" />
+                    <Attribute Name="OPC.UA.DA.Access" Value="1" />
+                    <Attribute Name="TcHmiSymbol.Show" Value="" />
+                  </Attributes>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"></xhtml>
+              </documentation>
+            </variable>
+            <variable name="actNorthAngle">
               <type><LREAL /></type>
               <addData>
                 <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
@@ -703,6 +731,20 @@
                 <xhtml xmlns="http://www.w3.org/1999/xhtml">Centroid Y relative coordinate</xhtml>
               </documentation>
             </variable>
+            <variable name="actNorthAngle">
+              <type><LREAL /></type>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="OPC.UA.DA" Value="1" />
+                    <Attribute Name="OPC.UA.DA.Access" Value="1" />
+                  </Attributes>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">Actual North angle in degrees</xhtml>
+              </documentation>
+            </variable>
             <variable name="stat">
               <type><derived name="GuidingStatuses" /></type>
               <addData>
@@ -794,6 +836,19 @@
               </addData>
               <documentation>
                 <xhtml xmlns="http://www.w3.org/1999/xhtml">Shared camera instance</xhtml>
+              </documentation>
+            </variable>
+            <variable name="telescope_ref">
+              <type><derived name="Telescope" /></type>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="OPC.UA.DA" Value="0" />
+                  </Attributes>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">Shared telescope instance</xhtml>
               </documentation>
             </variable>
             <variable name="config_ref">
@@ -915,6 +970,7 @@ model.centroidXAbsCoo := THIS^.centroidXAbsCoo;
 model.centroidYAbsCoo := THIS^.centroidYAbsCoo;
 model.centroidXRelCoo := THIS^.centroidXRelCoo;
 model.centroidYRelCoo := THIS^.centroidYRelCoo;
+model.actNorthAngle := THIS^.actNorthAngle;
 model.stat := THIS^.stat;
 THIS^.proc.initialize._copyToModel_Process( model := model.proc.initialize );
 THIS^.proc.reset._copyToModel_Process( model := model.proc.reset );

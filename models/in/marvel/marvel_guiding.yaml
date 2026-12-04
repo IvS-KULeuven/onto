@@ -8,6 +8,7 @@
 
 !IMPORT models/in/marvel/marvel_common.yaml:
 !IMPORT models/in/marvel/marvel_services.yaml:
+!IMPORT models/in/marvel/marvel_telescope.yaml:
 
 
 ########################################################################################################################
@@ -34,10 +35,13 @@
           initGainAnalog:
               type: t_double
               comment: "Initial analog gain"
-          initBinning:
-              type: t_uint32
-              comment: "Initial analog gain"
-  
+          guideCamOffsetNorth:
+              type: t_double
+              comment: "Offset to apply to the parallactic angle for the guide camera, in degrees"
+          guideCamSignEast:
+              type: t_double
+              comment: "either +1 or -1, depending on the orientation of the guide camera in the focal plane"
+
   ########################################################################################################################
   # GuidingAcquireTargetProcess
   ########################################################################################################################
@@ -94,6 +98,7 @@
           activity_ref                    : { type: marvel_common.ActivityStatus              , comment: "Shared activity status"}
           services_ref                    : { type: marvel_services.Services                  , comment: "Shared services", expand: false}
           camera_ref                      : { type: marvel_common.GigECamera                  , comment: "Shared camera instance"}
+          telescope_ref                   : { type: marvel_telescope.Telescope                , comment: "Shared telescope instance"}
           config_ref                      : { type: GuidingConfig                             , comment: "Active configuration of the guiding" }
       variables_output:
           state                           : { type: GuidingStates                             , comment: "Actual guiding state" }
@@ -101,6 +106,7 @@
           centroidYAbsCoo                 : { type: t_double                                  , comment: "Centroid Y absolute coordinate" }
           centroidXRelCoo                 : { type: t_double                                  , comment: "Centroid X relative coordinate" }
           centroidYRelCoo                 : { type: t_double                                  , comment: "Centroid Y relative coordinate" }
+          actNorthAngle                   : { type: t_double                                  , comment: "Actual North angle in degrees" }
       stat:
           init                            : { type: marvel_common.InitializationStatus }
           health                          : { type: marvel_common.HealthStatus }

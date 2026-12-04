@@ -2075,9 +2075,6 @@
         - nHeightMax
         - nOffsetX
         - nOffsetY
-        - nBinningSelector
-        - nBinningHorizontal
-        - nBinningVertical
         - nTriggerSelector
         - nTriggerMode
         - fDeviceTemperature
@@ -2112,19 +2109,12 @@
           refresh       : { type: t_bool       , initial: !BOOL TRUE         , comment: "Refresh the parameter set after the write (slower!)" }
 
   ########################################################################################################################
-  # GigECameraPulseTrigger
-  ########################################################################################################################
-  !PROCESS GigECameraPulseTrigger:
-      extends: marvel_common.BaseProcess
-      arguments:
-          duration     : { type: t_double              , comment: "Duration in seconds of the pulse"}
-  
-  ########################################################################################################################
   # GigECameraSource
   ########################################################################################################################
   !ENUMERATION GigECameraSources:
     items:
-        - CAMERA
+        - IDS
+        - BECKHOFF
         - ACQUISITION_EXAMPLE
   
 
@@ -2153,9 +2143,6 @@
         doWindowWH      : { type: t_bool  , comment: "If TRUE, set the window width and height" }
         windowWidth     : { type: t_uint32, comment: "Window width in pixels" }
         windowHeight    : { type: t_uint32, comment: "Window height in pixels" }
-        doBinning       : { type: t_bool  , comment: "If TRUE, set the binning" }
-        binningX        : { type: t_uint32, comment: "Binning X factor" }
-        binningY        : { type: t_uint32, comment: "Binning Y factor" }
         doAnalogGain    : { type: t_bool  , comment: "If TRUE, set the analog gain" }
         analogGain      : { type: t_double, comment: "Analog gain" }
         doDigitalGain   : { type: t_bool  , comment: "If TRUE, set the digital gain" }
@@ -2172,15 +2159,57 @@
   !ENUMERATION GigECameraMultiTriggerAlgorithms:
     items:
         - SUM
+        - AVERAGE
   
+
+  ########################################################################################################################
+  # GigECameraProcessingAlgorithms
+  ########################################################################################################################
+  !ENUMERATION GigECameraProcessingAlgorithms:
+    items:
+        - NONE
+        - FIND_BRIGHTEST_STAR
+        - FIND_CENTER_OF_MASS
+
+  ########################################################################################################################
+  # GigECameraProcessingStatus
+  ########################################################################################################################
+  !ENUMERATION GigECameraProcessingStatus:
+    items:
+        - NONE
+        - SUCCESS
+        - ERROR_OTHER
+
+  ########################################################################################################################
+  # GigECameraProcessingResult
+  ########################################################################################################################
+  !STRUCT GigECameraProcessingResult:
+    items:
+        frameCounter    : { type: t_uint32, comment: "Frame counter of the processed frame" }
+        algo            : { type: GigECameraProcessingAlgorithms, comment: "Algorithm that was used to process the frame" } 
+        status          : { type: GigECameraProcessingStatus, comment: "Status of the processing result" }
+        x               : { type: t_double, comment: "X coordinate of the result" }
+        y               : { type: t_double, comment: "Y coordinate of the result" }
+        fwhm            : { type: t_double, comment: "Full Width at Half Maximum of the result" }
+
+  ########################################################################################################################
+  # GigECameraTriggerProcess
+  ########################################################################################################################
+  !PROCESS GigECameraTriggerProcess:
+    extends: BaseProcess
+    arguments:
+      processingAlgo : { type: GigECameraProcessingAlgorithms            , comment: "Algorithm to use for the trigger" }
+
+
   ########################################################################################################################
   # GigECameraMultiTriggerProcess
   ########################################################################################################################
   !PROCESS GigECameraMultiTriggerProcess:
     extends: BaseProcess
     arguments:
-      count   : { type: t_uint32                          , comment: "Number of triggers to send" }
-      algo    : { type: GigECameraMultiTriggerAlgorithms  , comment: "Algorithm to use for the multi-trigger" }
+      count          : { type: t_uint32                              , comment: "Number of triggers to send" }
+      multiAlgo      : { type: GigECameraMultiTriggerAlgorithms      , comment: "Algorithm to use for the multi-trigger" }
+      processingAlgo : { type: GigECameraProcessingAlgorithms        , comment: "Action to perform on the acquired image" }
 
   ########################################################################################################################
   # GigECamera
@@ -2197,6 +2226,9 @@
           loopSuccessCounter              : { type: t_uint32                                    , comment: "Number of successful parameter loops"}
           channelOpen                     : { type: t_bool                                      , comment: "Is the camera's control channel open?"}
           acquiring                       : { type: t_bool                                      , comment: "Is the camera acquiring frames?"}
+          # processing
+          processingAlgo                  : { type: GigECameraProcessingAlgorithms              , comment: "Algorithm to use for the processing"}
+          processingResult                : { type: GigECameraProcessingResult                  , comment: "Result of the processing action"}
           # multi triggering
           actualMultiTriggerNumber        : { type: t_uint32                                    , comment: "Number of triggers sent for the current multi-trigger process"}
           maxMultiTriggerNumber           : { type: t_uint32                                    , comment: "Maximum number of triggers that will be sent in the current multi-trigger process"}
@@ -2214,9 +2246,6 @@
           offsetY                         : { type: t_uint32                                    , comment: "Offset of the frame in Y direction, in pixels"}
           widthMax                        : { type: t_uint32                                    , comment: "Maximum width of the frame, in pixels"}
           heightMax                       : { type: t_uint32                                    , comment: "Maximum height of the frame, in pixels"}
-          binningSelector                 : { type: t_uint32                                    , comment: "Binning engine (sensor or FPGA)"}
-          binningHorizontal               : { type: t_uint32                                    , comment: "Horizontal binning"}
-          binningVertical                 : { type: t_uint32                                    , comment: "Vertical binning"}
           triggerMode                     : { type: t_uint32                                    , comment: "Trigger mode"}
           triggerSelector                 : { type: t_uint32                                    , comment: "Trigger selector"}
           acquisitionMode                 : { type: t_uint32                                    , comment: "Acquisition mode"}
@@ -2235,9 +2264,8 @@
           setup                           : { type: GigECameraSetupProcess                      , comment: "Setup the camera with the given parameters" }
           setParam                        : { type: GigECameraSetParamProcess                   , comment: "Set a param value" }
           setParam2                       : { type: GigECameraSetParam2Process                  , comment: "Set 2 param values (e.g. selector + value)" }
-          trigger                         : { type: marvel_common.Process                       , comment: "Send a software trigger" }
-          pulseTrigger                    : { type: GigECameraPulseTrigger                      , comment: "Send 2 software triggers, with a given duration in between" }
-          multiTrigger                    : { type: GigECameraMultiTriggerProcess               , comment: "Send multiple software triggers" }
+          trigger                         : { type: GigECameraTriggerProcess                    , comment: "Send a trigger" }
+          multiTrigger                    : { type: GigECameraMultiTriggerProcess               , comment: "Send multiple triggers" }
           multiTriggerAbort               : { type: marvel_common.Process                       , comment: "Abort the multi-trigger process" }  
           setSource                       : { type: GigECameraSetSourceProcess                  , comment: "Set the camera source" }
       calls:
@@ -2268,8 +2296,6 @@
           setParam2:
               isEnabled                   : !BOOL TRUE
           trigger:
-              isEnabled                   : !BOOL TRUE
-          pulseTrigger:
               isEnabled                   : !BOOL TRUE
           multiTrigger:
               isEnabled                   : !BOOL TRUE

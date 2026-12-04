@@ -488,16 +488,13 @@
               <value name="nHeightMax" value="9" />
               <value name="nOffsetX" value="10" />
               <value name="nOffsetY" value="11" />
-              <value name="nBinningSelector" value="12" />
-              <value name="nBinningHorizontal" value="13" />
-              <value name="nBinningVertical" value="14" />
-              <value name="nTriggerSelector" value="15" />
-              <value name="nTriggerMode" value="16" />
-              <value name="fDeviceTemperature" value="17" />
-              <value name="nAcquisitionMode" value="18" />
-              <value name="fBlackLevel" value="19" />
-              <value name="nBlackLevelAuto" value="20" />
-              <value name="_END_" value="21" />
+              <value name="nTriggerSelector" value="12" />
+              <value name="nTriggerMode" value="13" />
+              <value name="fDeviceTemperature" value="14" />
+              <value name="nAcquisitionMode" value="15" />
+              <value name="fBlackLevel" value="16" />
+              <value name="nBlackLevelAuto" value="17" />
+              <value name="_END_" value="18" />
             </values>
           </enum>
         </baseType>
@@ -513,8 +510,9 @@
         <baseType>
           <enum>
             <values>
-              <value name="CAMERA" value="0" />
-              <value name="ACQUISITION_EXAMPLE" value="1" />
+              <value name="IDS" value="0" />
+              <value name="BECKHOFF" value="1" />
+              <value name="ACQUISITION_EXAMPLE" value="2" />
             </values>
           </enum>
         </baseType>
@@ -531,6 +529,43 @@
           <enum>
             <values>
               <value name="SUM" value="0" />
+              <value name="AVERAGE" value="1" />
+            </values>
+          </enum>
+        </baseType>
+        <addData>
+          <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+            <Attributes>
+              <Attribute Name="qualified_only" Value="" />
+            </Attributes>
+          </data>
+        </addData>
+      </dataType>
+      <dataType name="GigECameraProcessingAlgorithms">
+        <baseType>
+          <enum>
+            <values>
+              <value name="NONE" value="0" />
+              <value name="FIND_BRIGHTEST_STAR" value="1" />
+              <value name="FIND_CENTER_OF_MASS" value="2" />
+            </values>
+          </enum>
+        </baseType>
+        <addData>
+          <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+            <Attributes>
+              <Attribute Name="qualified_only" Value="" />
+            </Attributes>
+          </data>
+        </addData>
+      </dataType>
+      <dataType name="GigECameraProcessingStatus">
+        <baseType>
+          <enum>
+            <values>
+              <value name="NONE" value="0" />
+              <value name="SUCCESS" value="1" />
+              <value name="ERROR_OTHER" value="2" />
             </values>
           </enum>
         </baseType>
@@ -1279,7 +1314,7 @@
               </documentation>
             </variable>
             <variable name="trigger">
-              <type><derived name="Process" /></type>
+              <type><derived name="GigECameraTriggerProcess" /></type>
               <addData>
                 <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
                   <Attributes>
@@ -1288,20 +1323,7 @@
                 </data>
               </addData>
               <documentation>
-                <xhtml xmlns="http://www.w3.org/1999/xhtml">Send a software trigger</xhtml>
-              </documentation>
-            </variable>
-            <variable name="pulseTrigger">
-              <type><derived name="GigECameraPulseTrigger" /></type>
-              <addData>
-                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
-                  <Attributes>
-                    <Attribute Name="TcHmiSymbol.Show" Value="" />
-                  </Attributes>
-                </data>
-              </addData>
-              <documentation>
-                <xhtml xmlns="http://www.w3.org/1999/xhtml">Send 2 software triggers, with a given duration in between</xhtml>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">Send a trigger</xhtml>
               </documentation>
             </variable>
             <variable name="multiTrigger">
@@ -1314,7 +1336,7 @@
                 </data>
               </addData>
               <documentation>
-                <xhtml xmlns="http://www.w3.org/1999/xhtml">Send multiple software triggers</xhtml>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">Send multiple triggers</xhtml>
               </documentation>
             </variable>
             <variable name="multiTriggerAbort">
@@ -4261,6 +4283,90 @@
           </struct>
         </baseType>
       </dataType>
+      <dataType name="GigECameraProcessingResult">
+        <baseType>
+          <struct>
+            <variable name="frameCounter">
+              <type><UDINT /></type>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="TcHmiSymbol.Show" Value="" />
+                  </Attributes>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">Frame counter of the processed frame</xhtml>
+              </documentation>
+            </variable>
+            <variable name="algo">
+              <type><derived name="GigECameraProcessingAlgorithms" /></type>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="TcHmiSymbol.Show" Value="" />
+                  </Attributes>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">Algorithm that was used to process the frame</xhtml>
+              </documentation>
+            </variable>
+            <variable name="status">
+              <type><derived name="GigECameraProcessingStatus" /></type>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="TcHmiSymbol.Show" Value="" />
+                  </Attributes>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">Status of the processing result</xhtml>
+              </documentation>
+            </variable>
+            <variable name="x">
+              <type><LREAL /></type>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="TcHmiSymbol.Show" Value="" />
+                  </Attributes>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">X coordinate of the result</xhtml>
+              </documentation>
+            </variable>
+            <variable name="y">
+              <type><LREAL /></type>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="TcHmiSymbol.Show" Value="" />
+                  </Attributes>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">Y coordinate of the result</xhtml>
+              </documentation>
+            </variable>
+            <variable name="fwhm">
+              <type><LREAL /></type>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="TcHmiSymbol.Show" Value="" />
+                  </Attributes>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">Full Width at Half Maximum of the result</xhtml>
+              </documentation>
+            </variable>
+          </struct>
+        </baseType>
+      </dataType>
       <dataType name="SequenceStatus_M">
         <baseType>
           <struct>
@@ -5217,25 +5323,6 @@
           </struct>
         </baseType>
       </dataType>
-      <dataType name="GigECameraPulseTriggerArgs">
-        <baseType>
-          <struct>
-            <variable name="duration">
-              <type><LREAL /></type>
-              <addData>
-                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
-                  <Attributes>
-                    <Attribute Name="TcHmiSymbol.Show" Value="" />
-                  </Attributes>
-                </data>
-              </addData>
-              <documentation>
-                <xhtml xmlns="http://www.w3.org/1999/xhtml">Duration in seconds of the pulse</xhtml>
-              </documentation>
-            </variable>
-          </struct>
-        </baseType>
-      </dataType>
       <dataType name="GigECameraSetSourceProcessArgs">
         <baseType>
           <struct>
@@ -5389,45 +5476,6 @@
                 <xhtml xmlns="http://www.w3.org/1999/xhtml">Window height in pixels</xhtml>
               </documentation>
             </variable>
-            <variable name="doBinning">
-              <type><BOOL /></type>
-              <addData>
-                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
-                  <Attributes>
-                    <Attribute Name="TcHmiSymbol.Show" Value="" />
-                  </Attributes>
-                </data>
-              </addData>
-              <documentation>
-                <xhtml xmlns="http://www.w3.org/1999/xhtml">If TRUE, set the binning</xhtml>
-              </documentation>
-            </variable>
-            <variable name="binningX">
-              <type><UDINT /></type>
-              <addData>
-                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
-                  <Attributes>
-                    <Attribute Name="TcHmiSymbol.Show" Value="" />
-                  </Attributes>
-                </data>
-              </addData>
-              <documentation>
-                <xhtml xmlns="http://www.w3.org/1999/xhtml">Binning X factor</xhtml>
-              </documentation>
-            </variable>
-            <variable name="binningY">
-              <type><UDINT /></type>
-              <addData>
-                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
-                  <Attributes>
-                    <Attribute Name="TcHmiSymbol.Show" Value="" />
-                  </Attributes>
-                </data>
-              </addData>
-              <documentation>
-                <xhtml xmlns="http://www.w3.org/1999/xhtml">Binning Y factor</xhtml>
-              </documentation>
-            </variable>
             <variable name="doAnalogGain">
               <type><BOOL /></type>
               <addData>
@@ -5548,6 +5596,25 @@
           </struct>
         </baseType>
       </dataType>
+      <dataType name="GigECameraTriggerProcessArgs">
+        <baseType>
+          <struct>
+            <variable name="processingAlgo">
+              <type><derived name="GigECameraProcessingAlgorithms" /></type>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="TcHmiSymbol.Show" Value="" />
+                  </Attributes>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">Algorithm to use for the trigger</xhtml>
+              </documentation>
+            </variable>
+          </struct>
+        </baseType>
+      </dataType>
       <dataType name="GigECameraMultiTriggerProcessArgs">
         <baseType>
           <struct>
@@ -5564,7 +5631,7 @@
                 <xhtml xmlns="http://www.w3.org/1999/xhtml">Number of triggers to send</xhtml>
               </documentation>
             </variable>
-            <variable name="algo">
+            <variable name="multiAlgo">
               <type><derived name="GigECameraMultiTriggerAlgorithms" /></type>
               <addData>
                 <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
@@ -5575,6 +5642,19 @@
               </addData>
               <documentation>
                 <xhtml xmlns="http://www.w3.org/1999/xhtml">Algorithm to use for the multi-trigger</xhtml>
+              </documentation>
+            </variable>
+            <variable name="processingAlgo">
+              <type><derived name="GigECameraProcessingAlgorithms" /></type>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="TcHmiSymbol.Show" Value="" />
+                  </Attributes>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">Action to perform on the acquired image</xhtml>
               </documentation>
             </variable>
           </struct>
@@ -8181,6 +8261,36 @@
                 <xhtml xmlns="http://www.w3.org/1999/xhtml"></xhtml>
               </documentation>
             </variable>
+            <variable name="processingAlgo">
+              <type><derived name="GigECameraProcessingAlgorithms" /></type>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="OPC.UA.DA" Value="1" />
+                    <Attribute Name="OPC.UA.DA.Access" Value="1" />
+                    <Attribute Name="TcHmiSymbol.Show" Value="" />
+                  </Attributes>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"></xhtml>
+              </documentation>
+            </variable>
+            <variable name="processingResult">
+              <type><derived name="GigECameraProcessingResult" /></type>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="OPC.UA.DA" Value="1" />
+                    <Attribute Name="OPC.UA.DA.Access" Value="1" />
+                    <Attribute Name="TcHmiSymbol.Show" Value="" />
+                  </Attributes>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"></xhtml>
+              </documentation>
+            </variable>
             <variable name="actualMultiTriggerNumber">
               <type><UDINT /></type>
               <addData>
@@ -8392,51 +8502,6 @@
               </documentation>
             </variable>
             <variable name="heightMax">
-              <type><UDINT /></type>
-              <addData>
-                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
-                  <Attributes>
-                    <Attribute Name="OPC.UA.DA" Value="1" />
-                    <Attribute Name="OPC.UA.DA.Access" Value="1" />
-                    <Attribute Name="TcHmiSymbol.Show" Value="" />
-                  </Attributes>
-                </data>
-              </addData>
-              <documentation>
-                <xhtml xmlns="http://www.w3.org/1999/xhtml"></xhtml>
-              </documentation>
-            </variable>
-            <variable name="binningSelector">
-              <type><UDINT /></type>
-              <addData>
-                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
-                  <Attributes>
-                    <Attribute Name="OPC.UA.DA" Value="1" />
-                    <Attribute Name="OPC.UA.DA.Access" Value="1" />
-                    <Attribute Name="TcHmiSymbol.Show" Value="" />
-                  </Attributes>
-                </data>
-              </addData>
-              <documentation>
-                <xhtml xmlns="http://www.w3.org/1999/xhtml"></xhtml>
-              </documentation>
-            </variable>
-            <variable name="binningHorizontal">
-              <type><UDINT /></type>
-              <addData>
-                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
-                  <Attributes>
-                    <Attribute Name="OPC.UA.DA" Value="1" />
-                    <Attribute Name="OPC.UA.DA.Access" Value="1" />
-                    <Attribute Name="TcHmiSymbol.Show" Value="" />
-                  </Attributes>
-                </data>
-              </addData>
-              <documentation>
-                <xhtml xmlns="http://www.w3.org/1999/xhtml"></xhtml>
-              </documentation>
-            </variable>
-            <variable name="binningVertical">
               <type><UDINT /></type>
               <addData>
                 <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
@@ -9929,34 +9994,6 @@
         </data>
         </addData>
       </dataType>
-      <dataType name="M_GigECameraPulseTrigger">
-        <baseType>
-          <struct>
-            <variable name="set">
-              <type><derived name="GigECameraPulseTriggerArgs" /></type>
-              <addData>
-                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
-                  <Attributes>
-                    <Attribute Name="OPC.UA.DA" Value="1" />
-                    <Attribute Name="OPC.UA.DA.Access" Value="3" />
-                    <Attribute Name="TcHmiSymbol.Show" Value="" />
-                  </Attributes>
-                </data>
-              </addData>
-              <documentation>
-                <xhtml xmlns="http://www.w3.org/1999/xhtml"></xhtml>
-              </documentation>
-            </variable>
-          </struct>
-        </baseType>
-        <addData>
-        <data name="http://www.3s-software.com/plcopenxml/datatypeinheritance" handleUnknown="implementation">
-          <Inheritance>
-            <Extends>M_BaseProcess</Extends>
-          </Inheritance>
-        </data>
-        </addData>
-      </dataType>
       <dataType name="M_GigECameraSetSourceProcess">
         <baseType>
           <struct>
@@ -9990,6 +10027,34 @@
           <struct>
             <variable name="set">
               <type><derived name="GigECameraSetupProcessArgs" /></type>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="OPC.UA.DA" Value="1" />
+                    <Attribute Name="OPC.UA.DA.Access" Value="3" />
+                    <Attribute Name="TcHmiSymbol.Show" Value="" />
+                  </Attributes>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"></xhtml>
+              </documentation>
+            </variable>
+          </struct>
+        </baseType>
+        <addData>
+        <data name="http://www.3s-software.com/plcopenxml/datatypeinheritance" handleUnknown="implementation">
+          <Inheritance>
+            <Extends>M_BaseProcess</Extends>
+          </Inheritance>
+        </data>
+        </addData>
+      </dataType>
+      <dataType name="M_GigECameraTriggerProcess">
+        <baseType>
+          <struct>
+            <variable name="set">
+              <type><derived name="GigECameraTriggerProcessArgs" /></type>
               <addData>
                 <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
                   <Attributes>
@@ -10671,20 +10736,7 @@
               </documentation>
             </variable>
             <variable name="trigger">
-              <type><derived name="M_Process" /></type>
-              <addData>
-                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
-                  <Attributes>
-                    <Attribute Name="TcHmiSymbol.Show" Value="" />
-                  </Attributes>
-                </data>
-              </addData>
-              <documentation>
-                <xhtml xmlns="http://www.w3.org/1999/xhtml"></xhtml>
-              </documentation>
-            </variable>
-            <variable name="pulseTrigger">
-              <type><derived name="M_GigECameraPulseTrigger" /></type>
+              <type><derived name="M_GigECameraTriggerProcess" /></type>
               <addData>
                 <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
                   <Attributes>
@@ -18152,6 +18204,34 @@ THIS^.proc.diagnostics._copyToModel_ModbusRTUBusDiagnosticsProcess( model := mod
                 <xhtml xmlns="http://www.w3.org/1999/xhtml">Is the camera acquiring frames?</xhtml>
               </documentation>
             </variable>
+            <variable name="processingAlgo">
+              <type><derived name="GigECameraProcessingAlgorithms" /></type>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="OPC.UA.DA" Value="1" />
+                    <Attribute Name="OPC.UA.DA.Access" Value="1" />
+                  </Attributes>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">Algorithm to use for the processing</xhtml>
+              </documentation>
+            </variable>
+            <variable name="processingResult">
+              <type><derived name="GigECameraProcessingResult" /></type>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="OPC.UA.DA" Value="1" />
+                    <Attribute Name="OPC.UA.DA.Access" Value="1" />
+                  </Attributes>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">Result of the processing action</xhtml>
+              </documentation>
+            </variable>
             <variable name="actualMultiTriggerNumber">
               <type><UDINT /></type>
               <addData>
@@ -18362,48 +18442,6 @@ THIS^.proc.diagnostics._copyToModel_ModbusRTUBusDiagnosticsProcess( model := mod
                 <xhtml xmlns="http://www.w3.org/1999/xhtml">Maximum height of the frame, in pixels</xhtml>
               </documentation>
             </variable>
-            <variable name="binningSelector">
-              <type><UDINT /></type>
-              <addData>
-                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
-                  <Attributes>
-                    <Attribute Name="OPC.UA.DA" Value="1" />
-                    <Attribute Name="OPC.UA.DA.Access" Value="1" />
-                  </Attributes>
-                </data>
-              </addData>
-              <documentation>
-                <xhtml xmlns="http://www.w3.org/1999/xhtml">Binning engine (sensor or FPGA)</xhtml>
-              </documentation>
-            </variable>
-            <variable name="binningHorizontal">
-              <type><UDINT /></type>
-              <addData>
-                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
-                  <Attributes>
-                    <Attribute Name="OPC.UA.DA" Value="1" />
-                    <Attribute Name="OPC.UA.DA.Access" Value="1" />
-                  </Attributes>
-                </data>
-              </addData>
-              <documentation>
-                <xhtml xmlns="http://www.w3.org/1999/xhtml">Horizontal binning</xhtml>
-              </documentation>
-            </variable>
-            <variable name="binningVertical">
-              <type><UDINT /></type>
-              <addData>
-                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
-                  <Attributes>
-                    <Attribute Name="OPC.UA.DA" Value="1" />
-                    <Attribute Name="OPC.UA.DA.Access" Value="1" />
-                  </Attributes>
-                </data>
-              </addData>
-              <documentation>
-                <xhtml xmlns="http://www.w3.org/1999/xhtml">Vertical binning</xhtml>
-              </documentation>
-            </variable>
             <variable name="triggerMode">
               <type><UDINT /></type>
               <addData>
@@ -18538,7 +18576,6 @@ proc.setup( isEnabled := TRUE );
 proc.setParam( isEnabled := TRUE );
 proc.setParam2( isEnabled := TRUE );
 proc.trigger( isEnabled := TRUE );
-proc.pulseTrigger( isEnabled := TRUE );
 proc.multiTrigger( isEnabled := TRUE );
 proc.multiTriggerAbort( isEnabled := proc.multiTrigger.stat.busy = BusyStatus.busy );
 proc.setSource( isEnabled := TRUE );
@@ -18587,8 +18624,7 @@ THIS^.proc.reset._copyFromModel_Process( model := model.proc.reset );
 THIS^.proc.setup._copyFromModel_GigECameraSetupProcess( model := model.proc.setup );
 THIS^.proc.setParam._copyFromModel_GigECameraSetParamProcess( model := model.proc.setParam );
 THIS^.proc.setParam2._copyFromModel_GigECameraSetParam2Process( model := model.proc.setParam2 );
-THIS^.proc.trigger._copyFromModel_Process( model := model.proc.trigger );
-THIS^.proc.pulseTrigger._copyFromModel_GigECameraPulseTrigger( model := model.proc.pulseTrigger );
+THIS^.proc.trigger._copyFromModel_GigECameraTriggerProcess( model := model.proc.trigger );
 THIS^.proc.multiTrigger._copyFromModel_GigECameraMultiTriggerProcess( model := model.proc.multiTrigger );
 THIS^.proc.multiTriggerAbort._copyFromModel_Process( model := model.proc.multiTriggerAbort );
 THIS^.proc.setSource._copyFromModel_GigECameraSetSourceProcess( model := model.proc.setSource );
@@ -18638,6 +18674,8 @@ model.loopCounter := THIS^.loopCounter;
 model.loopSuccessCounter := THIS^.loopSuccessCounter;
 model.channelOpen := THIS^.channelOpen;
 model.acquiring := THIS^.acquiring;
+model.processingAlgo := THIS^.processingAlgo;
+model.processingResult := THIS^.processingResult;
 model.actualMultiTriggerNumber := THIS^.actualMultiTriggerNumber;
 model.maxMultiTriggerNumber := THIS^.maxMultiTriggerNumber;
 model.acquisitionFrameRate := THIS^.acquisitionFrameRate;
@@ -18653,9 +18691,6 @@ model.offsetX := THIS^.offsetX;
 model.offsetY := THIS^.offsetY;
 model.widthMax := THIS^.widthMax;
 model.heightMax := THIS^.heightMax;
-model.binningSelector := THIS^.binningSelector;
-model.binningHorizontal := THIS^.binningHorizontal;
-model.binningVertical := THIS^.binningVertical;
 model.triggerMode := THIS^.triggerMode;
 model.triggerSelector := THIS^.triggerSelector;
 model.acquisitionMode := THIS^.acquisitionMode;
@@ -18671,8 +18706,7 @@ THIS^.proc.reset._copyToModel_Process( model := model.proc.reset );
 THIS^.proc.setup._copyToModel_GigECameraSetupProcess( model := model.proc.setup );
 THIS^.proc.setParam._copyToModel_GigECameraSetParamProcess( model := model.proc.setParam );
 THIS^.proc.setParam2._copyToModel_GigECameraSetParam2Process( model := model.proc.setParam2 );
-THIS^.proc.trigger._copyToModel_Process( model := model.proc.trigger );
-THIS^.proc.pulseTrigger._copyToModel_GigECameraPulseTrigger( model := model.proc.pulseTrigger );
+THIS^.proc.trigger._copyToModel_GigECameraTriggerProcess( model := model.proc.trigger );
 THIS^.proc.multiTrigger._copyToModel_GigECameraMultiTriggerProcess( model := model.proc.multiTrigger );
 THIS^.proc.multiTriggerAbort._copyToModel_Process( model := model.proc.multiTriggerAbort );
 THIS^.proc.setSource._copyToModel_GigECameraSetSourceProcess( model := model.proc.setSource );
@@ -27597,240 +27631,6 @@ SUPER^._copyToModel_BaseProcess( model := model );
           </data>
         </addData>
       </pou>
-      <pou name="GigECameraPulseTrigger" pouType="functionBlock">
-        <interface>
-          <inputVars>
-            <variable name="set">
-              <type><derived name="GigECameraPulseTriggerArgs" /></type>
-              <addData>
-                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
-                  <Attributes>
-                    <Attribute Name="OPC.UA.DA" Value="1" />
-                    <Attribute Name="OPC.UA.DA.Access" Value="3" />
-                    <Attribute Name="TcHmiSymbol.Show" Value="" />
-                  </Attributes>
-                </data>
-              </addData>
-              <documentation>
-                <xhtml xmlns="http://www.w3.org/1999/xhtml">Arguments to be set, before writing do_request TRUE</xhtml>
-              </documentation>
-            </variable>
-          </inputVars>
-          <outputVars>
-            <variable name="get">
-              <type><derived name="GigECameraPulseTriggerArgs" /></type>
-              <addData>
-                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
-                  <Attributes>
-                    <Attribute Name="OPC.UA.DA" Value="0" />
-                  </Attributes>
-                </data>
-              </addData>
-              <documentation>
-                <xhtml xmlns="http://www.w3.org/1999/xhtml">Arguments in use by the process, if do_request was accepted</xhtml>
-              </documentation>
-            </variable>
-          </outputVars>
-          <inOutVars>
-          </inOutVars>
-          <localVars>
-          </localVars>
-          <addData>
-            <data name="http://www.3s-software.com/plcopenxml/pouinheritance" handleUnknown="implementation">
-              <Inheritance>
-                <Extends>BaseProcess</Extends>
-              </Inheritance>
-            </data>
-          </addData>
-        </interface>
-        <body>
-          <ST>
-            <xhtml xmlns="http://www.w3.org/1999/xhtml">IF do_request OR atomic.request THEN
-    do_request_result := request( duration := set.duration );
-    do_request := FALSE;
-    atomic.request := FALSE;
-END_IF;
-SUPER^();
-</xhtml>
-          </ST>
-        </body>
-        <addData>
-          <data name="http://www.3s-software.com/plcopenxml/method" handleUnknown="implementation">
-            <Method name="start">
-              <interface>
-                <inputVars>
-                  <variable name="duration">
-                    <type><LREAL /></type>
-                    <addData>
-                      <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
-                        <Attributes>
-                        </Attributes>
-                      </data>
-                    </addData>
-                    <documentation>
-                      <xhtml xmlns="http://www.w3.org/1999/xhtml">Duration in seconds of the pulse</xhtml>
-                    </documentation>
-                  </variable>
-                </inputVars>
-                <outputVars>
-                </outputVars>
-                <inOutVars>
-                </inOutVars>
-                <localVars>
-                </localVars>
-                <addData>
-                  <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
-                    <Attributes>
-                      <Attribute Name="TcRpcEnable" Value="1" />
-                    </Attributes>
-                  </data>
-                </addData>
-              </interface>
-              <body>
-                <ST>
-                  <xhtml xmlns="http://www.w3.org/1999/xhtml">THIS^.get.duration := duration;
-IF THIS^.atomic.request THEN
-    THIS^.stat.handle := THIS^.atomic.handle;
-ELSE
-    THIS^.stat.handle := 0;
-END_IF;
-THIS^.stat.busy := BusyStatus.busy;
-THIS^.stat.health := HealthStatus.good;
-</xhtml>
-                </ST>
-              </body>
-            </Method>
-          </data>
-          <data name="http://www.3s-software.com/plcopenxml/method" handleUnknown="implementation">
-            <Method name="request">
-              <interface>
-                <returnType><derived name="RequestResults" /></returnType>
-                <inputVars>
-                  <variable name="duration">
-                    <type><LREAL /></type>
-                    <addData>
-                      <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
-                        <Attributes>
-                        </Attributes>
-                      </data>
-                    </addData>
-                    <documentation>
-                      <xhtml xmlns="http://www.w3.org/1999/xhtml">Duration in seconds of the pulse</xhtml>
-                    </documentation>
-                  </variable>
-                </inputVars>
-                <outputVars>
-                </outputVars>
-                <inOutVars>
-                </inOutVars>
-                <localVars>
-                </localVars>
-                <addData>
-                  <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
-                    <Attributes>
-                      <Attribute Name="TcRpcEnable" Value="1" />
-                    </Attributes>
-                  </data>
-                </addData>
-              </interface>
-              <body>
-                <ST>
-                  <xhtml xmlns="http://www.w3.org/1999/xhtml">IF THIS^.stat.enabled = EnabledStatus.enabled THEN
-    request := RequestResults.ACCEPTED;
-    THIS^.start( duration := duration );
-ELSE
-    request := RequestResults.REJECTED;
-    IF THIS^.atomic.request THEN
-        THIS^.lastRejectedHandle := THIS^.atomic.handle;
-    END_IF;
-END_IF;
-</xhtml>
-                </ST>
-              </body>
-            </Method>
-          </data>
-          <data name="http://www.3s-software.com/plcopenxml/method" handleUnknown="implementation">
-            <Method name="_copyFromModel_GigECameraPulseTrigger">
-              <interface>
-                <inputVars>
-                </inputVars>
-                <outputVars>
-                </outputVars>
-                <inOutVars>
-                  <variable name="model">
-                    <type><derived name="M_GigECameraPulseTrigger" /></type>
-                    <addData>
-                      <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
-                        <Attributes>
-                          <Attribute Name="OPC.UA.DA" Value="0" />
-                        </Attributes>
-                      </data>
-                    </addData>
-                    <documentation>
-                      <xhtml xmlns="http://www.w3.org/1999/xhtml"></xhtml>
-                    </documentation>
-                  </variable>
-                </inOutVars>
-                <localVars>
-                </localVars>
-                <addData>
-                  <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
-                    <Attributes>
-                    </Attributes>
-                  </data>
-                </addData>
-              </interface>
-              <body>
-                <ST>
-                  <xhtml xmlns="http://www.w3.org/1999/xhtml">THIS^.set := model.set;
-SUPER^._copyFromModel_BaseProcess( model := model );
-</xhtml>
-                </ST>
-              </body>
-            </Method>
-          </data>
-          <data name="http://www.3s-software.com/plcopenxml/method" handleUnknown="implementation">
-            <Method name="_copyToModel_GigECameraPulseTrigger">
-              <interface>
-                <inputVars>
-                </inputVars>
-                <outputVars>
-                </outputVars>
-                <inOutVars>
-                  <variable name="model">
-                    <type><derived name="M_GigECameraPulseTrigger" /></type>
-                    <addData>
-                      <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
-                        <Attributes>
-                          <Attribute Name="OPC.UA.DA" Value="0" />
-                        </Attributes>
-                      </data>
-                    </addData>
-                    <documentation>
-                      <xhtml xmlns="http://www.w3.org/1999/xhtml"></xhtml>
-                    </documentation>
-                  </variable>
-                </inOutVars>
-                <localVars>
-                </localVars>
-                <addData>
-                  <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
-                    <Attributes>
-                    </Attributes>
-                  </data>
-                </addData>
-              </interface>
-              <body>
-                <ST>
-                  <xhtml xmlns="http://www.w3.org/1999/xhtml">model.set := THIS^.set;
-SUPER^._copyToModel_BaseProcess( model := model );
-</xhtml>
-                </ST>
-              </body>
-            </Method>
-          </data>
-        </addData>
-      </pou>
       <pou name="GigECameraSetSourceProcess" pouType="functionBlock">
         <interface>
           <inputVars>
@@ -28125,9 +27925,6 @@ SUPER^._copyToModel_BaseProcess( model := model );
     doWindowWH := set.doWindowWH,
     windowWidth := set.windowWidth,
     windowHeight := set.windowHeight,
-    doBinning := set.doBinning,
-    binningX := set.binningX,
-    binningY := set.binningY,
     doAnalogGain := set.doAnalogGain,
     analogGain := set.analogGain,
     doDigitalGain := set.doDigitalGain,
@@ -28270,42 +28067,6 @@ SUPER^();
                       <xhtml xmlns="http://www.w3.org/1999/xhtml">Window height in pixels</xhtml>
                     </documentation>
                   </variable>
-                  <variable name="doBinning">
-                    <type><BOOL /></type>
-                    <addData>
-                      <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
-                        <Attributes>
-                        </Attributes>
-                      </data>
-                    </addData>
-                    <documentation>
-                      <xhtml xmlns="http://www.w3.org/1999/xhtml">If TRUE, set the binning</xhtml>
-                    </documentation>
-                  </variable>
-                  <variable name="binningX">
-                    <type><UDINT /></type>
-                    <addData>
-                      <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
-                        <Attributes>
-                        </Attributes>
-                      </data>
-                    </addData>
-                    <documentation>
-                      <xhtml xmlns="http://www.w3.org/1999/xhtml">Binning X factor</xhtml>
-                    </documentation>
-                  </variable>
-                  <variable name="binningY">
-                    <type><UDINT /></type>
-                    <addData>
-                      <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
-                        <Attributes>
-                        </Attributes>
-                      </data>
-                    </addData>
-                    <documentation>
-                      <xhtml xmlns="http://www.w3.org/1999/xhtml">Binning Y factor</xhtml>
-                    </documentation>
-                  </variable>
                   <variable name="doAnalogGain">
                     <type><BOOL /></type>
                     <addData>
@@ -28441,9 +28202,6 @@ THIS^.get.windowY := windowY;
 THIS^.get.doWindowWH := doWindowWH;
 THIS^.get.windowWidth := windowWidth;
 THIS^.get.windowHeight := windowHeight;
-THIS^.get.doBinning := doBinning;
-THIS^.get.binningX := binningX;
-THIS^.get.binningY := binningY;
 THIS^.get.doAnalogGain := doAnalogGain;
 THIS^.get.analogGain := analogGain;
 THIS^.get.doDigitalGain := doDigitalGain;
@@ -28591,42 +28349,6 @@ THIS^.stat.health := HealthStatus.good;
                       <xhtml xmlns="http://www.w3.org/1999/xhtml">Window height in pixels</xhtml>
                     </documentation>
                   </variable>
-                  <variable name="doBinning">
-                    <type><BOOL /></type>
-                    <addData>
-                      <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
-                        <Attributes>
-                        </Attributes>
-                      </data>
-                    </addData>
-                    <documentation>
-                      <xhtml xmlns="http://www.w3.org/1999/xhtml">If TRUE, set the binning</xhtml>
-                    </documentation>
-                  </variable>
-                  <variable name="binningX">
-                    <type><UDINT /></type>
-                    <addData>
-                      <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
-                        <Attributes>
-                        </Attributes>
-                      </data>
-                    </addData>
-                    <documentation>
-                      <xhtml xmlns="http://www.w3.org/1999/xhtml">Binning X factor</xhtml>
-                    </documentation>
-                  </variable>
-                  <variable name="binningY">
-                    <type><UDINT /></type>
-                    <addData>
-                      <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
-                        <Attributes>
-                        </Attributes>
-                      </data>
-                    </addData>
-                    <documentation>
-                      <xhtml xmlns="http://www.w3.org/1999/xhtml">Binning Y factor</xhtml>
-                    </documentation>
-                  </variable>
                   <variable name="doAnalogGain">
                     <type><BOOL /></type>
                     <addData>
@@ -28765,9 +28487,6 @@ THIS^.stat.health := HealthStatus.good;
         doWindowWH := doWindowWH,
         windowWidth := windowWidth,
         windowHeight := windowHeight,
-        doBinning := doBinning,
-        binningX := binningX,
-        binningY := binningY,
         doAnalogGain := doAnalogGain,
         analogGain := analogGain,
         doDigitalGain := doDigitalGain,
@@ -28870,6 +28589,240 @@ SUPER^._copyToModel_BaseProcess( model := model );
           </data>
         </addData>
       </pou>
+      <pou name="GigECameraTriggerProcess" pouType="functionBlock">
+        <interface>
+          <inputVars>
+            <variable name="set">
+              <type><derived name="GigECameraTriggerProcessArgs" /></type>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="OPC.UA.DA" Value="1" />
+                    <Attribute Name="OPC.UA.DA.Access" Value="3" />
+                    <Attribute Name="TcHmiSymbol.Show" Value="" />
+                  </Attributes>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">Arguments to be set, before writing do_request TRUE</xhtml>
+              </documentation>
+            </variable>
+          </inputVars>
+          <outputVars>
+            <variable name="get">
+              <type><derived name="GigECameraTriggerProcessArgs" /></type>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="OPC.UA.DA" Value="0" />
+                  </Attributes>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">Arguments in use by the process, if do_request was accepted</xhtml>
+              </documentation>
+            </variable>
+          </outputVars>
+          <inOutVars>
+          </inOutVars>
+          <localVars>
+          </localVars>
+          <addData>
+            <data name="http://www.3s-software.com/plcopenxml/pouinheritance" handleUnknown="implementation">
+              <Inheritance>
+                <Extends>BaseProcess</Extends>
+              </Inheritance>
+            </data>
+          </addData>
+        </interface>
+        <body>
+          <ST>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml">IF do_request OR atomic.request THEN
+    do_request_result := request( processingAlgo := set.processingAlgo );
+    do_request := FALSE;
+    atomic.request := FALSE;
+END_IF;
+SUPER^();
+</xhtml>
+          </ST>
+        </body>
+        <addData>
+          <data name="http://www.3s-software.com/plcopenxml/method" handleUnknown="implementation">
+            <Method name="start">
+              <interface>
+                <inputVars>
+                  <variable name="processingAlgo">
+                    <type><derived name="GigECameraProcessingAlgorithms" /></type>
+                    <addData>
+                      <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                        <Attributes>
+                        </Attributes>
+                      </data>
+                    </addData>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml">Algorithm to use for the trigger</xhtml>
+                    </documentation>
+                  </variable>
+                </inputVars>
+                <outputVars>
+                </outputVars>
+                <inOutVars>
+                </inOutVars>
+                <localVars>
+                </localVars>
+                <addData>
+                  <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                    <Attributes>
+                      <Attribute Name="TcRpcEnable" Value="1" />
+                    </Attributes>
+                  </data>
+                </addData>
+              </interface>
+              <body>
+                <ST>
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml">THIS^.get.processingAlgo := processingAlgo;
+IF THIS^.atomic.request THEN
+    THIS^.stat.handle := THIS^.atomic.handle;
+ELSE
+    THIS^.stat.handle := 0;
+END_IF;
+THIS^.stat.busy := BusyStatus.busy;
+THIS^.stat.health := HealthStatus.good;
+</xhtml>
+                </ST>
+              </body>
+            </Method>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/method" handleUnknown="implementation">
+            <Method name="request">
+              <interface>
+                <returnType><derived name="RequestResults" /></returnType>
+                <inputVars>
+                  <variable name="processingAlgo">
+                    <type><derived name="GigECameraProcessingAlgorithms" /></type>
+                    <addData>
+                      <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                        <Attributes>
+                        </Attributes>
+                      </data>
+                    </addData>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml">Algorithm to use for the trigger</xhtml>
+                    </documentation>
+                  </variable>
+                </inputVars>
+                <outputVars>
+                </outputVars>
+                <inOutVars>
+                </inOutVars>
+                <localVars>
+                </localVars>
+                <addData>
+                  <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                    <Attributes>
+                      <Attribute Name="TcRpcEnable" Value="1" />
+                    </Attributes>
+                  </data>
+                </addData>
+              </interface>
+              <body>
+                <ST>
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml">IF THIS^.stat.enabled = EnabledStatus.enabled THEN
+    request := RequestResults.ACCEPTED;
+    THIS^.start( processingAlgo := processingAlgo );
+ELSE
+    request := RequestResults.REJECTED;
+    IF THIS^.atomic.request THEN
+        THIS^.lastRejectedHandle := THIS^.atomic.handle;
+    END_IF;
+END_IF;
+</xhtml>
+                </ST>
+              </body>
+            </Method>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/method" handleUnknown="implementation">
+            <Method name="_copyFromModel_GigECameraTriggerProcess">
+              <interface>
+                <inputVars>
+                </inputVars>
+                <outputVars>
+                </outputVars>
+                <inOutVars>
+                  <variable name="model">
+                    <type><derived name="M_GigECameraTriggerProcess" /></type>
+                    <addData>
+                      <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                        <Attributes>
+                          <Attribute Name="OPC.UA.DA" Value="0" />
+                        </Attributes>
+                      </data>
+                    </addData>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"></xhtml>
+                    </documentation>
+                  </variable>
+                </inOutVars>
+                <localVars>
+                </localVars>
+                <addData>
+                  <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                    <Attributes>
+                    </Attributes>
+                  </data>
+                </addData>
+              </interface>
+              <body>
+                <ST>
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml">THIS^.set := model.set;
+SUPER^._copyFromModel_BaseProcess( model := model );
+</xhtml>
+                </ST>
+              </body>
+            </Method>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/method" handleUnknown="implementation">
+            <Method name="_copyToModel_GigECameraTriggerProcess">
+              <interface>
+                <inputVars>
+                </inputVars>
+                <outputVars>
+                </outputVars>
+                <inOutVars>
+                  <variable name="model">
+                    <type><derived name="M_GigECameraTriggerProcess" /></type>
+                    <addData>
+                      <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                        <Attributes>
+                          <Attribute Name="OPC.UA.DA" Value="0" />
+                        </Attributes>
+                      </data>
+                    </addData>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml"></xhtml>
+                    </documentation>
+                  </variable>
+                </inOutVars>
+                <localVars>
+                </localVars>
+                <addData>
+                  <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                    <Attributes>
+                    </Attributes>
+                  </data>
+                </addData>
+              </interface>
+              <body>
+                <ST>
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml">model.set := THIS^.set;
+SUPER^._copyToModel_BaseProcess( model := model );
+</xhtml>
+                </ST>
+              </body>
+            </Method>
+          </data>
+        </addData>
+      </pou>
       <pou name="GigECameraMultiTriggerProcess" pouType="functionBlock">
         <interface>
           <inputVars>
@@ -28921,7 +28874,8 @@ SUPER^._copyToModel_BaseProcess( model := model );
             <xhtml xmlns="http://www.w3.org/1999/xhtml">IF do_request OR atomic.request THEN
     do_request_result := request(
     count := set.count,
-    algo := set.algo);
+    multiAlgo := set.multiAlgo,
+    processingAlgo := set.processingAlgo);
     do_request := FALSE;
     atomic.request := FALSE;
 END_IF;
@@ -28946,7 +28900,7 @@ SUPER^();
                       <xhtml xmlns="http://www.w3.org/1999/xhtml">Number of triggers to send</xhtml>
                     </documentation>
                   </variable>
-                  <variable name="algo">
+                  <variable name="multiAlgo">
                     <type><derived name="GigECameraMultiTriggerAlgorithms" /></type>
                     <addData>
                       <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
@@ -28956,6 +28910,18 @@ SUPER^();
                     </addData>
                     <documentation>
                       <xhtml xmlns="http://www.w3.org/1999/xhtml">Algorithm to use for the multi-trigger</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="processingAlgo">
+                    <type><derived name="GigECameraProcessingAlgorithms" /></type>
+                    <addData>
+                      <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                        <Attributes>
+                        </Attributes>
+                      </data>
+                    </addData>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml">Action to perform on the acquired image</xhtml>
                     </documentation>
                   </variable>
                 </inputVars>
@@ -28976,7 +28942,8 @@ SUPER^();
               <body>
                 <ST>
                   <xhtml xmlns="http://www.w3.org/1999/xhtml">THIS^.get.count := count;
-THIS^.get.algo := algo;
+THIS^.get.multiAlgo := multiAlgo;
+THIS^.get.processingAlgo := processingAlgo;
 IF THIS^.atomic.request THEN
     THIS^.stat.handle := THIS^.atomic.handle;
 ELSE
@@ -29006,7 +28973,7 @@ THIS^.stat.health := HealthStatus.good;
                       <xhtml xmlns="http://www.w3.org/1999/xhtml">Number of triggers to send</xhtml>
                     </documentation>
                   </variable>
-                  <variable name="algo">
+                  <variable name="multiAlgo">
                     <type><derived name="GigECameraMultiTriggerAlgorithms" /></type>
                     <addData>
                       <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
@@ -29016,6 +28983,18 @@ THIS^.stat.health := HealthStatus.good;
                     </addData>
                     <documentation>
                       <xhtml xmlns="http://www.w3.org/1999/xhtml">Algorithm to use for the multi-trigger</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="processingAlgo">
+                    <type><derived name="GigECameraProcessingAlgorithms" /></type>
+                    <addData>
+                      <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                        <Attributes>
+                        </Attributes>
+                      </data>
+                    </addData>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml">Action to perform on the acquired image</xhtml>
                     </documentation>
                   </variable>
                 </inputVars>
@@ -29039,7 +29018,8 @@ THIS^.stat.health := HealthStatus.good;
     request := RequestResults.ACCEPTED;
     THIS^.start(
         count := count,
-        algo := algo);
+        multiAlgo := multiAlgo,
+        processingAlgo := processingAlgo);
 ELSE
     request := RequestResults.REJECTED;
     IF THIS^.atomic.request THEN
@@ -29702,6 +29682,10 @@ SUPER^._copyToModel_BaseProcess( model := model );
             </Object>
             <Object Name="GigECameraMultiTriggerAlgorithms">
             </Object>
+            <Object Name="GigECameraProcessingAlgorithms">
+            </Object>
+            <Object Name="GigECameraProcessingStatus">
+            </Object>
             <Object Name="ELL14Command">
             </Object>
             <Object Name="ELL14StatusCode">
@@ -29992,6 +29976,8 @@ SUPER^._copyToModel_BaseProcess( model := model );
             </Object>
             <Object Name="MercatorMeteoExchange">
             </Object>
+            <Object Name="GigECameraProcessingResult">
+            </Object>
             <Object Name="SequenceStatus_M">
             </Object>
             <Object Name="SequencerStringConfig">
@@ -30059,11 +30045,11 @@ SUPER^._copyToModel_BaseProcess( model := model );
               </Object>
               <Object Name="GigECameraSetParam2ProcessArgs">
               </Object>
-              <Object Name="GigECameraPulseTriggerArgs">
-              </Object>
               <Object Name="GigECameraSetSourceProcessArgs">
               </Object>
               <Object Name="GigECameraSetupProcessArgs">
+              </Object>
+              <Object Name="GigECameraTriggerProcessArgs">
               </Object>
               <Object Name="GigECameraMultiTriggerProcessArgs">
               </Object>
@@ -30264,12 +30250,6 @@ SUPER^._copyToModel_BaseProcess( model := model );
               <Object Name="_copyFromModel_GigECameraSetParam2Process" />
               <Object Name="_copyToModel_GigECameraSetParam2Process" />
             </Object>
-            <Object Name="GigECameraPulseTrigger">
-              <Object Name="start" />
-              <Object Name="request" />
-              <Object Name="_copyFromModel_GigECameraPulseTrigger" />
-              <Object Name="_copyToModel_GigECameraPulseTrigger" />
-            </Object>
             <Object Name="GigECameraSetSourceProcess">
               <Object Name="start" />
               <Object Name="request" />
@@ -30281,6 +30261,12 @@ SUPER^._copyToModel_BaseProcess( model := model );
               <Object Name="request" />
               <Object Name="_copyFromModel_GigECameraSetupProcess" />
               <Object Name="_copyToModel_GigECameraSetupProcess" />
+            </Object>
+            <Object Name="GigECameraTriggerProcess">
+              <Object Name="start" />
+              <Object Name="request" />
+              <Object Name="_copyFromModel_GigECameraTriggerProcess" />
+              <Object Name="_copyToModel_GigECameraTriggerProcess" />
             </Object>
             <Object Name="GigECameraMultiTriggerProcess">
               <Object Name="start" />
@@ -30464,11 +30450,11 @@ SUPER^._copyToModel_BaseProcess( model := model );
             </Object>
             <Object Name="M_GigECameraSetParam2Process">
             </Object>
-            <Object Name="M_GigECameraPulseTrigger">
-            </Object>
             <Object Name="M_GigECameraSetSourceProcess">
             </Object>
             <Object Name="M_GigECameraSetupProcess">
+            </Object>
+            <Object Name="M_GigECameraTriggerProcess">
             </Object>
             <Object Name="M_GigECameraMultiTriggerProcess">
             </Object>

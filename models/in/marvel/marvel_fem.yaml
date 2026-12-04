@@ -32,8 +32,10 @@
           fuse24VSim    : { type: t_bool    , comment: "TRUE if the 24V fuse is simulated" }
           initGuideCam  : { type: t_bool    , comment: "TRUE if the guide camera should be opened at initialization" }
           initFvCam     : { type: t_bool    , comment: "TRUE if the fibre view camera should be opened at initialization" }
+          guideCamSource: { type: marvel_common.GigECameraSources, comment: "GigE camera source for the guide camera" }
+          fvCamSource   : { type: marvel_common.GigECameraSources, comment: "GigE camera source for the fibre view camera" }
           temp          : {                   comment: "Temperatures config" }
-            
+
   ########################################################################################################################
   # FemTempConfig
   ########################################################################################################################
@@ -190,9 +192,9 @@
               isEnabled           : !AND [ !NOT [ !EQ [ stat.init, marvel_common.InitializationStatus.locked ] ], 
                                                   !EQ [ operator_ref, marvel_common.OperatorStatus.tech ] ]
           guideCam:
-              {}
+              source              : config_ref.guideCamSource
           fvCam:
-              {}
+              source              : config_ref.fvCamSource
           tt:
               isEnabled           : !AND [ !NOT [ !EQ [ stat.init, marvel_common.InitializationStatus.locked ] ], 
                                                   !EQ [ operator_ref, marvel_common.OperatorStatus.tech ] ]

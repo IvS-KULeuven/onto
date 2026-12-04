@@ -486,18 +486,6 @@
           </struct>
         </baseType>
       </dataType>
-      <dataType name="ServicesTimingProcesses">
-        <baseType>
-          <struct>
-          </struct>
-        </baseType>
-      </dataType>
-      <dataType name="ServicesMercatorMeteoProcesses">
-        <baseType>
-          <struct>
-          </struct>
-        </baseType>
-      </dataType>
       <dataType name="ServicesStatuses">
         <baseType>
           <struct>
@@ -1598,20 +1586,6 @@
                 <xhtml xmlns="http://www.w3.org/1999/xhtml"></xhtml>
               </documentation>
             </variable>
-            <variable name="proc">
-              <type><derived name="M_SM_ServicesTimingProcesses" /></type>
-              <addData>
-                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
-                  <Attributes>
-                    <Attribute Name="OPC.UA.DA" Value="1" />
-                    <Attribute Name="TcHmiSymbol.Show" Value="" />
-                  </Attributes>
-                </data>
-              </addData>
-              <documentation>
-                <xhtml xmlns="http://www.w3.org/1999/xhtml"></xhtml>
-              </documentation>
-            </variable>
           </struct>
         </baseType>
       </dataType>
@@ -1921,20 +1895,6 @@
                 <xhtml xmlns="http://www.w3.org/1999/xhtml"></xhtml>
               </documentation>
             </variable>
-            <variable name="proc">
-              <type><derived name="M_SM_ServicesMercatorMeteoProcesses" /></type>
-              <addData>
-                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
-                  <Attributes>
-                    <Attribute Name="OPC.UA.DA" Value="1" />
-                    <Attribute Name="TcHmiSymbol.Show" Value="" />
-                  </Attributes>
-                </data>
-              </addData>
-              <documentation>
-                <xhtml xmlns="http://www.w3.org/1999/xhtml"></xhtml>
-              </documentation>
-            </variable>
           </struct>
         </baseType>
       </dataType>
@@ -2038,12 +1998,6 @@
                 <xhtml xmlns="http://www.w3.org/1999/xhtml"></xhtml>
               </documentation>
             </variable>
-          </struct>
-        </baseType>
-      </dataType>
-      <dataType name="M_SM_ServicesTimingProcesses">
-        <baseType>
-          <struct>
           </struct>
         </baseType>
       </dataType>
@@ -2349,12 +2303,6 @@
                 <xhtml xmlns="http://www.w3.org/1999/xhtml"></xhtml>
               </documentation>
             </variable>
-          </struct>
-        </baseType>
-      </dataType>
-      <dataType name="M_SM_ServicesMercatorMeteoProcesses">
-        <baseType>
-          <struct>
           </struct>
         </baseType>
       </dataType>
@@ -2913,19 +2861,6 @@ THIS^.proc.changeOperatingState._copyToModel_ChangeOperatingStateProcess( model 
                 <xhtml xmlns="http://www.w3.org/1999/xhtml">Statuses of the state machine</xhtml>
               </documentation>
             </variable>
-            <variable name="proc">
-              <type><derived name="ServicesTimingProcesses" /></type>
-              <addData>
-                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
-                  <Attributes>
-                    <Attribute Name="OPC.UA.DA" Value="1" />
-                  </Attributes>
-                </data>
-              </addData>
-              <documentation>
-                <xhtml xmlns="http://www.w3.org/1999/xhtml">Processes of the state machine</xhtml>
-              </documentation>
-            </variable>
           </outputVars>
           <inOutVars>
             <variable name="operator_ref">
@@ -3428,19 +3363,6 @@ model.stat := THIS^.stat;
                 <xhtml xmlns="http://www.w3.org/1999/xhtml">Parts of the state machine</xhtml>
               </documentation>
             </variable>
-            <variable name="proc">
-              <type><derived name="ServicesMercatorMeteoProcesses" /></type>
-              <addData>
-                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
-                  <Attributes>
-                    <Attribute Name="OPC.UA.DA" Value="1" />
-                  </Attributes>
-                </data>
-              </addData>
-              <documentation>
-                <xhtml xmlns="http://www.w3.org/1999/xhtml">Processes of the state machine</xhtml>
-              </documentation>
-            </variable>
           </outputVars>
           <inOutVars>
             <variable name="config_ref">
@@ -3860,10 +3782,6 @@ THIS^.parts.dewpoint._copyToModel_ServicesMercatorMeteoMeasurement( model := mod
             <Folder Name="Processes">
               <Object Name="ServicesProcesses">
               </Object>
-              <Object Name="ServicesTimingProcesses">
-              </Object>
-              <Object Name="ServicesMercatorMeteoProcesses">
-              </Object>
             </Folder>
             <Folder Name="Statuses">
               <Object Name="ServicesStatuses">
@@ -3933,11 +3851,7 @@ THIS^.parts.dewpoint._copyToModel_ServicesMercatorMeteoMeasurement( model := mod
             </Object>
             <Object Name="M_SM_ServicesProcesses">
             </Object>
-            <Object Name="M_SM_ServicesTimingProcesses">
-            </Object>
             <Object Name="M_SM_ServicesMercatorMeteoParts">
-            </Object>
-            <Object Name="M_SM_ServicesMercatorMeteoProcesses">
             </Object>
           </Folder>
         </Folder>
