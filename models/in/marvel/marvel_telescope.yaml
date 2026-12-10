@@ -8,6 +8,7 @@
 
 !IMPORT models/in/marvel/marvel_common.yaml:
 !IMPORT models/in/marvel/marvel_services.yaml:
+!IMPORT models/in/marvel/alpaca.yaml:
 
 
 ########################################################################################################################
@@ -165,6 +166,27 @@
     ]
 
   ########################################################################################################################
+  # TelescopeSummary
+  #########################################################################################################################
+  !STRUCT TelescopeSummary:
+      items:
+          asaActRa     : { type: t_double }
+          asaActRaStat : { type: alpaca.E_AlpacaStatusCode }
+          asaActDec    : { type: t_double }
+          asaActDecStat: { type: alpaca.E_AlpacaStatusCode }
+          asaTargetRa  : { type: t_double }
+          asaTargetRaStat: { type: alpaca.E_AlpacaStatusCode }
+          asaTargetDec : { type: t_double }
+          asaTargetDecStat: { type: alpaca.E_AlpacaStatusCode }
+          busy        : { type: marvel_common.BusyStatus                  , comment: "Summary of the telescope busy status" }
+          health      : { type: marvel_common.HealthStatus                , comment: "Summary of the telescope health status" }
+          init        : { type: marvel_common.InitializationStatus        , comment: "Summary of the telescope initialization status" }
+          actAziRad   : { type: t_double, comment: "Actual azimuth in radians" }
+          actEleRad   : { type: t_double, comment: "Actual elevation in radians" }
+
+
+
+  ########################################################################################################################
   # Telescope
   ########################################################################################################################
   
@@ -193,6 +215,8 @@
           targetDelta                     : { type: marvel_common.AngularPosition             , comment: "The target delta coordinate (Declination)" , expand: false }
           isAtKnownPosition               : { type: t_bool                                  , comment: "True if the telescope is at a known position" }
           actualKnownPositionName         : { type: t_string, len: 16                       , comment: "Name of the known position if isAtKnownPosition is True" }
+      variables_hidden:
+          summary                         : { type: TelescopeSummary                         , comment: "Summary of the telescope" }
       stat:
           init                            : { type: marvel_common.InitializationStatus }
           health                          : { type: marvel_common.HealthStatus }

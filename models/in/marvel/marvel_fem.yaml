@@ -103,6 +103,17 @@
                                             parts.m1Cell,
                                             parts.spare ]
 
+  #########################################################################################################################
+  # FemSummary
+  #########################################################################################################################
+  !STRUCT FemSummary:
+      items:
+          guideCamActualStatus          : { type: t_string, comment: "Actual status of the guiding camera" }
+          fvCamActualStatus             : { type: t_string, comment: "Actual status of the focal plane camera" }
+          busy                          : { type: marvel_common.BusyStatus, comment: "Summary of the FEM busy status" }
+          health                        : { type: marvel_common.HealthStatus, comment: "Summary of the FEM health status" }
+
+
   ########################################################################################################################
   # Fem
   ########################################################################################################################
@@ -118,6 +129,8 @@
           power5VOverload           : { type: t_bool                              , comment: "5V power supply is overloaded"  , address: "%I*" }
           power10VOK                : { type: t_bool                              , comment: "10V power supply is OK"         , address: "%I*" }
           power10VOverload          : { type: t_bool                              , comment: "10V power supply is overloaded" , address: "%I*" }
+      variables_hidden:
+          summary                   : { type: FemSummary                          , comment: "Summary of the FEM" }
       parts:
           fs                        : { type : marvel_common.MTS50Axis            , comment: "The fibre selector stage" }
           cm                        : { type : marvel_common.MTS50Axis            , comment: "The calibration mirror stage" }

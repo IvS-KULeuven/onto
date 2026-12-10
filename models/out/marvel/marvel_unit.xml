@@ -246,6 +246,77 @@
           </struct>
         </baseType>
       </dataType>
+      <dataType name="UnitSummary">
+        <baseType>
+          <struct>
+            <variable name="dome">
+              <type><derived name="DomeSummary" /></type>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="TcHmiSymbol.Show" Value="" />
+                  </Attributes>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">Dome summary of a Marvel unit</xhtml>
+              </documentation>
+            </variable>
+            <variable name="telescope">
+              <type><derived name="TelescopeSummary" /></type>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="TcHmiSymbol.Show" Value="" />
+                  </Attributes>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">Telescope summary of a Marvel unit</xhtml>
+              </documentation>
+            </variable>
+            <variable name="guiding">
+              <type><derived name="GuidingSummary" /></type>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="TcHmiSymbol.Show" Value="" />
+                  </Attributes>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">Guiding summary of a Marvel unit</xhtml>
+              </documentation>
+            </variable>
+            <variable name="fem">
+              <type><derived name="FemSummary" /></type>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="TcHmiSymbol.Show" Value="" />
+                  </Attributes>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">Front End Module summary of a Marvel unit</xhtml>
+              </documentation>
+            </variable>
+            <variable name="configManager">
+              <type><derived name="ConfigManagerSummary" /></type>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="TcHmiSymbol.Show" Value="" />
+                  </Attributes>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">Config Manager summary of a Marvel unit</xhtml>
+              </documentation>
+            </variable>
+          </struct>
+        </baseType>
+      </dataType>
       <dataType name="M_SM_Unit">
         <baseType>
           <struct>
@@ -326,6 +397,21 @@
             </variable>
             <variable name="targetDelta">
               <type><derived name="AngularPosition" /></type>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="OPC.UA.DA" Value="1" />
+                    <Attribute Name="OPC.UA.DA.Access" Value="1" />
+                    <Attribute Name="TcHmiSymbol.Show" Value="" />
+                  </Attributes>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"></xhtml>
+              </documentation>
+            </variable>
+            <variable name="summary">
+              <type><derived name="UnitSummary" /></type>
               <addData>
                 <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
                   <Attributes>
@@ -591,6 +677,20 @@
                 <xhtml xmlns="http://www.w3.org/1999/xhtml">The target delta coordinate (Declination)</xhtml>
               </documentation>
             </variable>
+            <variable name="summary">
+              <type><derived name="UnitSummary" /></type>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="OPC.UA.DA" Value="1" />
+                    <Attribute Name="OPC.UA.DA.Access" Value="1" />
+                  </Attributes>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">Summary of the unit</xhtml>
+              </documentation>
+            </variable>
             <variable name="stat">
               <type><derived name="UnitStatuses" /></type>
               <addData>
@@ -803,6 +903,7 @@ model.actualStatus := THIS^.actualStatus;
 model.config := THIS^.config;
 model.targetAlpha := THIS^.targetAlpha;
 model.targetDelta := THIS^.targetDelta;
+model.summary := THIS^.summary;
 model.stat := THIS^.stat;
 THIS^.parts.dome._copyToModel_Dome( model := model.parts.dome );
 THIS^.parts.guiding._copyToModel_Guiding( model := model.parts.guiding );
@@ -857,6 +958,8 @@ THIS^.proc.stop._copyToModel_Process( model := model.proc.stop );
             </Object>
           </Folder>
           <Folder Name="Structs">
+            <Object Name="UnitSummary">
+            </Object>
           </Folder>
           <Folder Name="Processes">
             <Folder Name="Args">

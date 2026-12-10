@@ -1863,12 +1863,21 @@
   !PROCESS ActivateProcess:
     extends: BaseProcess
 
+  #########################################################################################################################
+  # ConfigManagerSummary
+  #########################################################################################################################
+  !STRUCT ConfigManagerSummary:
+    items:
+        busy            : { type: BusyStatus            , comment: "Is the config manager in a busy state?" }
+        health          : { type: HealthStatus          , comment: "Is the config manager in a healthy state?" }
+
   ########################################################################################################################
   # ConfigManager
   ########################################################################################################################
   !STATEMACHINE ConfigManager:
     variables_hidden:
         isEnabled       : { type: t_bool                        , comment: "Is control enabled?" }
+        summary         : { type: ConfigManagerSummary           , comment: "Summary of the config manager" }
     variables_input:
         filePath        : { type: t_string, len: 30             , comment: "Full path of the config filename" }
     proc:

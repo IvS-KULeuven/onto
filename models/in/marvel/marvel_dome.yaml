@@ -156,6 +156,16 @@
       arguments:
           position     : { type: t_double, comment: "New absolute or relative position value in degrees" }
   
+  ########################################################################################################################
+  # DomeSummary
+  #########################################################################################################################
+  !STRUCT DomeSummary:
+      items:
+          aperture: { type: marvel_common.ApertureStatus, comment: "Summary of the dome shutter aperture status" }
+          busy: { type: marvel_common.BusyStatus, comment: "Summary of the dome busy status" }
+          health: { type: marvel_common.HealthStatus, comment: "Summary of the dome health status" }
+          shutterMotion : { type: DomeShutterOpeningStatus, comment: "Summary of the dome shutter motion status" }
+          actAziRad: { type: t_double, comment: "Actual azimuth in radians" }
 
 
   ########################################################################################################################
@@ -175,6 +185,8 @@
       actualKnownPositionName     : { type: t_string, len: 16                     , comment: "Name of the known position if isAtKnownPosition is True" }
       telescopeDistance           : { type: marvel_common.AngularPosition         , comment: "Distance to the telescope azi"}
       contactor                   : { type: t_bool                                , comment: "Contactor relay signal", address: "%Q*" }
+    variables_hidden:
+      summary                     : { type: DomeSummary                           , comment: "Summary of the dome" }
     parts:
       shutter:
         comment                   : "Shutter mechanism"

@@ -88,6 +88,16 @@
   
 
   ########################################################################################################################
+  # GuidingSummary
+  ########################################################################################################################
+  !STRUCT GuidingSummary:
+      items:
+          state                           : { type: GuidingStates                             , comment: "Actual guiding state" }
+          busy                            : { type: marvel_common.BusyStatus                  , comment: "Summary of the guiding busy status" }
+          health                          : { type: marvel_common.HealthStatus                , comment: "Summary of the guiding health status" }
+
+
+  ########################################################################################################################
   # Guiding
   ########################################################################################################################
   
@@ -107,6 +117,8 @@
           centroidXRelCoo                 : { type: t_double                                  , comment: "Centroid X relative coordinate" }
           centroidYRelCoo                 : { type: t_double                                  , comment: "Centroid Y relative coordinate" }
           actNorthAngle                   : { type: t_double                                  , comment: "Actual North angle in degrees" }
+      variables_hidden:
+          summary                         : { type: GuidingSummary                            , comment: "Summary of the guiding" }
       stat:
           init                            : { type: marvel_common.InitializationStatus }
           health                          : { type: marvel_common.HealthStatus }

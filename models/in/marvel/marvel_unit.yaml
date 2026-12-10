@@ -31,6 +31,20 @@
         guiding:    { type: marvel_guiding.GuidingConfig        , comment: "Guiding config of a Marvel unit", expand: false }
         fem:        { type: marvel_fem.FemConfig                , comment: "Front End Module config of a Marvel unit", expand: false }
 
+
+  ########################################################################################################################
+  # UnitSummary
+  ########################################################################################################################
+  !STRUCT UnitSummary:
+      items:
+        dome:       { type: marvel_dome.DomeSummary              , comment: "Dome summary of a Marvel unit", expand: false }
+        telescope:  { type: marvel_telescope.TelescopeSummary    , comment: "Telescope summary of a Marvel unit", expand: false }
+        guiding:    { type: marvel_guiding.GuidingSummary        , comment: "Guiding summary of a Marvel unit", expand: false }
+        fem:        { type: marvel_fem.FemSummary                , comment: "Front End Module summary of a Marvel unit", expand: false }
+        configManager: { type: marvel_common.ConfigManagerSummary, comment: "Config Manager summary of a Marvel unit", expand: false }
+
+
+
   ########################################################################################################################
   # Unit
   ########################################################################################################################
@@ -43,6 +57,7 @@
           config                    : { type: UnitConfig                          , comment: "Active configuration of the unit" }
           targetAlpha               : { type: marvel_common.AngularPosition       , comment: "The target alpha coordinate (Right Ascention)" , expand: false}
           targetDelta               : { type: marvel_common.AngularPosition       , comment: "The target delta coordinate (Declination)" , expand: false }
+          summary                   : { type: UnitSummary                         , comment: "Summary of the unit" , expand: false }
       references:
         operator_ref                : { type: marvel_common.OperatorStatus        , comment: "Reference to the operator (observer/tech)"}
         activity_ref                : { type: marvel_common.ActivityStatus        , comment: "Shared activity status"}
