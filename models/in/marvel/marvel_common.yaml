@@ -2133,8 +2133,8 @@
   !PROCESS GigECameraSetupProcess:
     extends: BaseProcess
     arguments:
-        doExposureTime  : { type: t_bool  , initial: !BOOL TRUE, comment: "If TRUE, set the exposure time" }
-        exposureTime    : { type: t_double, comment: "Exposure time in seconds" }
+        doExposureTime  : { type: t_bool  , initial: !BOOL TRUE   , comment: "If TRUE, set the exposure time" }
+        exposureTime    : { type: t_double, initial: !DOUBLE 0.1  , comment: "Exposure time in seconds" }
         doFrameRate     : { type: t_bool  , comment: "If TRUE, set the acquisition frame rate" }
         frameRate       : { type: t_double, comment: "Acquisition frame rate in Hz" }
         doWindowXY      : { type: t_bool  , comment: "If TRUE, set the window XY position" }
@@ -2232,6 +2232,8 @@
           # multi triggering
           actualMultiTriggerNumber        : { type: t_uint32                                    , comment: "Number of triggers sent for the current multi-trigger process"}
           maxMultiTriggerNumber           : { type: t_uint32                                    , comment: "Maximum number of triggers that will be sent in the current multi-trigger process"}
+          # repeated triggering
+          repeating                       : { type: t_bool                                      , comment: "Is the camera repeating triggers?"}
           # parameters
           acquisitionFrameRate            : { type: t_double                                    , comment: "Acquisition frame rate in Hz"}
           linkAcquisitionFrameRate        : { type: t_double                                    , comment: "Acquisition frame rate in Hz, limited by the link bandwidth"}
@@ -2267,6 +2269,8 @@
           trigger                         : { type: GigECameraTriggerProcess                    , comment: "Send a trigger" }
           multiTrigger                    : { type: GigECameraMultiTriggerProcess               , comment: "Send multiple triggers" }
           multiTriggerAbort               : { type: marvel_common.Process                       , comment: "Abort the multi-trigger process" }  
+          startTriggerRepeat              : { type: marvel_common.Process                       , comment: "Start the repeated trigger process" }
+          stopTriggerRepeat               : { type: marvel_common.Process                       , comment: "Stop the repeated trigger process" }
           setSource                       : { type: GigECameraSetSourceProcess                  , comment: "Set the camera source" }
       calls:
           reset:
@@ -2302,6 +2306,10 @@
           multiTriggerAbort:
               isEnabled                   : !EQ [ proc.multiTrigger.stat.busy, BusyStatus.busy ]
           setSource:
+              isEnabled                   : !BOOL TRUE
+          startTriggerRepeat:
+              isEnabled                   : !BOOL TRUE
+          stopTriggerRepeat:
               isEnabled                   : !BOOL TRUE
           # stat
           health:
@@ -2644,3 +2652,18 @@
     stat:
         health              : { type: HealthStatus                  , comment: "Is the event manager in a healthy state?" }
         busy                : { type: BusyStatus                    , comment: "Is the event manager in a busy state?" }
+
+
+
+  ########################################################################################################################
+  # CameraPathConfig
+  ########################################################################################################################
+  !CONFIG CameraPathConfig:
+    items:
+      offsetDeg       : { type: t_double  , initial: !DOUBLE 0.0  , comment: "[°] image angle of the zenith at El = 0 (0 = up, + = clockwise)" }
+      eastClockwise   : { type: t_bool    , initial: !BOOL FALSE  , comment: "TRUE: East is 90° clockwise from North in the displayed image" }
+      elevationSign   : { type: t_int16   , initial: !INT16 1     , comment: "Nasmyth: +1 or -1, Cassegrain (camera on the tube): 0" }
+      azimuthSign     : { type: t_int16   , initial: !INT16 0     , comment: "only for foci fixed to the ground (coude), else 0" }
+      derotatorFactor : { type: t_double  , initial: !DOUBLE 0.0  , comment: "0 = no derotator, +/-1 = rotator, +/-2 = K-mirror / dove prism" }
+      plateScaleX     : { type: t_double  , initial: !DOUBLE 1.0  , comment: "[arcsec/px] along image x (including binning)" }
+      plateScaleY     : { type: t_double  , initial: !DOUBLE 1.0  , comment: "[arcsec/px] along image y (including binning)" }
