@@ -17,30 +17,46 @@
 
 !LIBRARY marvel_guiding:
   
-  
+  ##########################################################################################################################
+  # GuidingErrorAveragerConfig
+  ########################################################################################################################
+  !CONFIG GuidingErrorAveragerConfig:
+    items:
+      minInterval     : { type: t_double, initial: !DOUBLE 2.0  , comment: "Minimum time in seconds between two correction steps (ready pulses)" }
+      settleTime      : { type: t_double, initial: !DOUBLE 0.5  , comment: "After correctionDone: frames exposed within this time in seconds are ignored" }
+
+  ########################################################################################################################
+  # GuidingPiConfig
+  ########################################################################################################################
+  !CONFIG GuidingPiConfig:
+    items:
+      kp             : { type: t_double, initial: !DOUBLE 0.5   , comment: "Kp (proportional gain) per step: fraction of the error corrected (keep well below 1)" }
+      ki             : { type: t_double, initial: !DOUBLE 0.0   , comment: "Ki (integral gain) per step: faction of the accumulated error corrected (0 means P-only)" }
+      integralLimit  : { type: t_double, initial: !DOUBLE 5.0   , comment: "Max contribution of I-term [arcsec]" }
+      maxStep        : { type: t_double, initial: !DOUBLE 10.0  , comment: "Max correction per step [arcsec]" }
+      deadband       : { type: t_double, initial: !DOUBLE 0.05  , comment: "Errors below this value are ignored [arcsec]" }
+
+
   ########################################################################################################################
   # GuidingConfig
   ########################################################################################################################
   !CONFIG GuidingConfig:
       items:
-          initExposureTime:
-              type: t_double
-              comment: "Initial exposure time (in seconds)"
-          initAcquisitionFrameRate:
-              type: t_double
-              comment: "Initial acquisition frame rate"
-          initGainDigital:
-              type: t_double
-              comment: "Initial digital gain"
-          initGainAnalog:
-              type: t_double
-              comment: "Initial analog gain"
-          guideCamOffsetNorth:
-              type: t_double
-              comment: "Offset to apply to the parallactic angle for the guide camera, in degrees"
-          guideCamSignEast:
-              type: t_double
-              comment: "either +1 or -1, depending on the orientation of the guide camera in the focal plane"
+          initExposureTime          : { type: t_double                  , comment: "Initial exposure time (in seconds)" }
+          initAcquisitionFrameRate  : { type: t_double                  , comment: "Initial acquisition frame rate" }
+          initGainDigital           : { type: t_double                  , comment: "Initial digital gain" }
+          initGainAnalog            : { type: t_double                  , comment: "Initial analog gain" }
+          targetsX                  : { type: !ARRAY [0, 4, t_double ]  , comment: "X coordinates of the guiding targets (numbers 0 to 4) in pixels" }
+          targetsY                  : { type: !ARRAY [0, 4, t_double ]  , comment: "Y coordinates of the guiding targets (numbers 0 to 4) in pixels" }
+          acqMaxError               : { type: t_double                  , comment: "Maximum allowed acquisition error (in pixels)" }
+          acqMaxTimeSec             : { type: t_double                  , comment: "Maximum allowed acquisition time (in seconds)" }
+          piTelAzi                  : { type: GuidingPiConfig           , comment: "Guiding with telescope-only in azi" } 
+          piTelEle                  : { type: GuidingPiConfig           , comment: "Guiding with telescope-only in ele" }
+          piTtTip                   : { type: GuidingPiConfig           , comment: "Guiding with tip-tilt, command to the mirror in tip direction" }
+          piTtTilt                  : { type: GuidingPiConfig           , comment: "Guiding with tip-tilt, command to the mirror in tilt direction" }
+          piTtAzi                   : { type: GuidingPiConfig           , comment: "Guiding with tip-tilt, offload command to the telescope in azi" }
+          piTtEle                   : { type: GuidingPiConfig           , comment: "Guiding with tip-tilt, offload command to the telescope in ele" }
+          
 
   ########################################################################################################################
   # GuidingAcquireTargetProcess
@@ -49,6 +65,8 @@
     extends: marvel_common.BaseProcess
     arguments:
         vMag     : { type: t_double, comment: "Visual magnitude of target" }
+        target   : { type: t_int16, comment: "Target number (0-4)" }
+        doGuide  : { type: t_bool, comment: "TRUE if guiding should be started after acquisition, FALSE if not" }
   
 
   ########################################################################################################################
@@ -58,6 +76,7 @@
     extends: marvel_common.BaseProcess
     arguments:
         vMag     : { type: t_double, comment: "Visual magnitude of target" }
+        target   : { type: t_int16, comment: "Target number (0-4)" }
 
 
   ########################################################################################################################
@@ -66,8 +85,15 @@
   !ENUMERATION GuidingStates:
     items:
         - IDLE
-        - ACQUISITION
-        - GUIDING
+        - ACQ_INITIALIZING
+        - ACQ_IMAGING
+        - ACQ_PROCESSING
+        - ACQ_OFFSETTING
+        - ACQ_DONE
+        - GUIDING_INITIALIZING
+        - GUIDING_LOCKED
+        - GUIDING_LOST
+        - GUIDING_DONE
 
   ########################################################################################################################
   # GuidingCameraParamSets
@@ -98,6 +124,15 @@
 
 
   ########################################################################################################################
+  # GuidingPiResult
+  ########################################################################################################################
+  !STRUCT GuidingPiResult:
+      items:
+          error                           : { type: t_double                                  , comment: "Error in arcsec" }
+          correction                      : { type: t_double                                  , comment: "Correction in arcsec" }
+          iTerm                           : { type: t_double                                  , comment: "Integral term in arcsec" }
+
+  ########################################################################################################################
   # Guiding
   ########################################################################################################################
   
@@ -111,12 +146,21 @@
           telescope_ref                   : { type: marvel_telescope.Telescope                , comment: "Shared telescope instance"}
           config_ref                      : { type: GuidingConfig                             , comment: "Active configuration of the guiding" }
       variables_output:
-          state                           : { type: GuidingStates                             , comment: "Actual guiding state" }
-          centroidXAbsCoo                 : { type: t_double                                  , comment: "Centroid X absolute coordinate" }
-          centroidYAbsCoo                 : { type: t_double                                  , comment: "Centroid Y absolute coordinate" }
-          centroidXRelCoo                 : { type: t_double                                  , comment: "Centroid X relative coordinate" }
-          centroidYRelCoo                 : { type: t_double                                  , comment: "Centroid Y relative coordinate" }
           actNorthAngle                   : { type: t_double                                  , comment: "Actual North angle in degrees" }
+          state                           : { type: GuidingStates                             , comment: "Actual guiding state" }
+          acqIteration                    : { type: t_uint32                                  , comment: "Actual acquisition iteration (starting with 1)" }
+          targetX                         : { type: t_double                                  , comment: "Target X absolute coordinate, in pixels" }
+          targetY                         : { type: t_double                                  , comment: "Target Y absolute coordinate, in pixels" }
+          centroidValid                   : { type: t_bool                                    , comment: "TRUE if the centroid is valid, FALSE if not" }
+          centroidX                       : { type: t_double                                  , comment: "Centroid X absolute coordinate, in pixels" }
+          centroidY                       : { type: t_double                                  , comment: "Centroid Y absolute coordinate, in pixels" }
+          errorX                          : { type: t_double                                  , comment: "CentroidX - TargetX" }
+          errorY                          : { type: t_double                                  , comment: "CentroidY - TargetY" }
+          errorAzi                        : { type: t_double                                  , comment: "Error in azimuth, in arcsec" }
+          errorEle                        : { type: t_double                                  , comment: "Error in altitude, in arcsec" }
+          piResultTelAzi                  : { type: GuidingPiResult                           , comment: "Result of the PI controller for telescope-only in azimuth" }
+          piResultTelEle                  : { type: GuidingPiResult                           , comment: "Result of the PI controller for telescope-only in altitude" }
+          piAveragerTelFramesUsed         : { type: t_uint32                                  , comment: "Number of frames used for the telescope-only error averager" }
       variables_hidden:
           summary                         : { type: GuidingSummary                            , comment: "Summary of the guiding" }
       stat:

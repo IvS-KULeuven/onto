@@ -26,8 +26,15 @@
           <enum>
             <values>
               <value name="IDLE" value="0" />
-              <value name="ACQUISITION" value="1" />
-              <value name="GUIDING" value="2" />
+              <value name="ACQ_INITIALIZING" value="1" />
+              <value name="ACQ_IMAGING" value="2" />
+              <value name="ACQ_PROCESSING" value="3" />
+              <value name="ACQ_OFFSETTING" value="4" />
+              <value name="ACQ_DONE" value="5" />
+              <value name="GUIDING_INITIALIZING" value="6" />
+              <value name="GUIDING_LOCKED" value="7" />
+              <value name="GUIDING_LOST" value="8" />
+              <value name="GUIDING_DONE" value="9" />
             </values>
           </enum>
         </baseType>
@@ -192,6 +199,116 @@
           </struct>
         </baseType>
       </dataType>
+      <dataType name="GuidingErrorAveragerConfig">
+        <baseType>
+          <struct>
+            <variable name="minInterval">
+              <type><LREAL /></type>
+              <initialValue><simpleValue value="2.0" /></initialValue>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="TcHmiSymbol.Show" Value="" />
+                  </Attributes>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">Minimum time in seconds between two correction steps (ready pulses)</xhtml>
+              </documentation>
+            </variable>
+            <variable name="settleTime">
+              <type><LREAL /></type>
+              <initialValue><simpleValue value="0.5" /></initialValue>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="TcHmiSymbol.Show" Value="" />
+                  </Attributes>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">After correctionDone: frames exposed within this time in seconds are ignored</xhtml>
+              </documentation>
+            </variable>
+          </struct>
+        </baseType>
+      </dataType>
+      <dataType name="GuidingPiConfig">
+        <baseType>
+          <struct>
+            <variable name="kp">
+              <type><LREAL /></type>
+              <initialValue><simpleValue value="0.5" /></initialValue>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="TcHmiSymbol.Show" Value="" />
+                  </Attributes>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">Kp (proportional gain) per step: fraction of the error corrected (keep well below 1)</xhtml>
+              </documentation>
+            </variable>
+            <variable name="ki">
+              <type><LREAL /></type>
+              <initialValue><simpleValue value="0.0" /></initialValue>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="TcHmiSymbol.Show" Value="" />
+                  </Attributes>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">Ki (integral gain) per step: faction of the accumulated error corrected (0 means P-only)</xhtml>
+              </documentation>
+            </variable>
+            <variable name="integralLimit">
+              <type><LREAL /></type>
+              <initialValue><simpleValue value="5.0" /></initialValue>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="TcHmiSymbol.Show" Value="" />
+                  </Attributes>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">Max contribution of I-term [arcsec]</xhtml>
+              </documentation>
+            </variable>
+            <variable name="maxStep">
+              <type><LREAL /></type>
+              <initialValue><simpleValue value="10.0" /></initialValue>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="TcHmiSymbol.Show" Value="" />
+                  </Attributes>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">Max correction per step [arcsec]</xhtml>
+              </documentation>
+            </variable>
+            <variable name="deadband">
+              <type><LREAL /></type>
+              <initialValue><simpleValue value="0.05" /></initialValue>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="TcHmiSymbol.Show" Value="" />
+                  </Attributes>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">Errors below this value are ignored [arcsec]</xhtml>
+              </documentation>
+            </variable>
+          </struct>
+        </baseType>
+      </dataType>
       <dataType name="GuidingConfig">
         <baseType>
           <struct>
@@ -247,8 +364,15 @@
                 <xhtml xmlns="http://www.w3.org/1999/xhtml">Initial analog gain</xhtml>
               </documentation>
             </variable>
-            <variable name="guideCamOffsetNorth">
-              <type><LREAL /></type>
+            <variable name="targetsX">
+              <type>
+                <array>
+                  <dimension lower="0" upper="4" />
+                  <baseType>
+                    <LREAL />
+                  </baseType>
+                </array>
+              </type>
               <addData>
                 <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
                   <Attributes>
@@ -257,10 +381,30 @@
                 </data>
               </addData>
               <documentation>
-                <xhtml xmlns="http://www.w3.org/1999/xhtml">Offset to apply to the parallactic angle for the guide camera, in degrees</xhtml>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">X coordinates of the guiding targets (numbers 0 to 4) in pixels</xhtml>
               </documentation>
             </variable>
-            <variable name="guideCamSignEast">
+            <variable name="targetsY">
+              <type>
+                <array>
+                  <dimension lower="0" upper="4" />
+                  <baseType>
+                    <LREAL />
+                  </baseType>
+                </array>
+              </type>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="TcHmiSymbol.Show" Value="" />
+                  </Attributes>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">Y coordinates of the guiding targets (numbers 0 to 4) in pixels</xhtml>
+              </documentation>
+            </variable>
+            <variable name="acqMaxError">
               <type><LREAL /></type>
               <addData>
                 <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
@@ -270,7 +414,98 @@
                 </data>
               </addData>
               <documentation>
-                <xhtml xmlns="http://www.w3.org/1999/xhtml">either +1 or -1, depending on the orientation of the guide camera in the focal plane</xhtml>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">Maximum allowed acquisition error (in pixels)</xhtml>
+              </documentation>
+            </variable>
+            <variable name="acqMaxTimeSec">
+              <type><LREAL /></type>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="TcHmiSymbol.Show" Value="" />
+                  </Attributes>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">Maximum allowed acquisition time (in seconds)</xhtml>
+              </documentation>
+            </variable>
+            <variable name="piTelAzi">
+              <type><derived name="GuidingPiConfig" /></type>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="TcHmiSymbol.Show" Value="" />
+                  </Attributes>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">Guiding with telescope-only in azi</xhtml>
+              </documentation>
+            </variable>
+            <variable name="piTelEle">
+              <type><derived name="GuidingPiConfig" /></type>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="TcHmiSymbol.Show" Value="" />
+                  </Attributes>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">Guiding with telescope-only in ele</xhtml>
+              </documentation>
+            </variable>
+            <variable name="piTtTip">
+              <type><derived name="GuidingPiConfig" /></type>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="TcHmiSymbol.Show" Value="" />
+                  </Attributes>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">Guiding with tip-tilt, command to the mirror in tip direction</xhtml>
+              </documentation>
+            </variable>
+            <variable name="piTtTilt">
+              <type><derived name="GuidingPiConfig" /></type>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="TcHmiSymbol.Show" Value="" />
+                  </Attributes>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">Guiding with tip-tilt, command to the mirror in tilt direction</xhtml>
+              </documentation>
+            </variable>
+            <variable name="piTtAzi">
+              <type><derived name="GuidingPiConfig" /></type>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="TcHmiSymbol.Show" Value="" />
+                  </Attributes>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">Guiding with tip-tilt, offload command to the telescope in azi</xhtml>
+              </documentation>
+            </variable>
+            <variable name="piTtEle">
+              <type><derived name="GuidingPiConfig" /></type>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="TcHmiSymbol.Show" Value="" />
+                  </Attributes>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">Guiding with tip-tilt, offload command to the telescope in ele</xhtml>
               </documentation>
             </variable>
           </struct>
@@ -321,6 +556,51 @@
           </struct>
         </baseType>
       </dataType>
+      <dataType name="GuidingPiResult">
+        <baseType>
+          <struct>
+            <variable name="error">
+              <type><LREAL /></type>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="TcHmiSymbol.Show" Value="" />
+                  </Attributes>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">Error in arcsec</xhtml>
+              </documentation>
+            </variable>
+            <variable name="correction">
+              <type><LREAL /></type>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="TcHmiSymbol.Show" Value="" />
+                  </Attributes>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">Correction in arcsec</xhtml>
+              </documentation>
+            </variable>
+            <variable name="iTerm">
+              <type><LREAL /></type>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="TcHmiSymbol.Show" Value="" />
+                  </Attributes>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">Integral term in arcsec</xhtml>
+              </documentation>
+            </variable>
+          </struct>
+        </baseType>
+      </dataType>
       <dataType name="GuidingAcquireTargetProcessArgs">
         <baseType>
           <struct>
@@ -335,6 +615,32 @@
               </addData>
               <documentation>
                 <xhtml xmlns="http://www.w3.org/1999/xhtml">Visual magnitude of target</xhtml>
+              </documentation>
+            </variable>
+            <variable name="target">
+              <type><INT /></type>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="TcHmiSymbol.Show" Value="" />
+                  </Attributes>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">Target number (0-4)</xhtml>
+              </documentation>
+            </variable>
+            <variable name="doGuide">
+              <type><BOOL /></type>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="TcHmiSymbol.Show" Value="" />
+                  </Attributes>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">TRUE if guiding should be started after acquisition, FALSE if not</xhtml>
               </documentation>
             </variable>
           </struct>
@@ -354,6 +660,19 @@
               </addData>
               <documentation>
                 <xhtml xmlns="http://www.w3.org/1999/xhtml">Visual magnitude of target</xhtml>
+              </documentation>
+            </variable>
+            <variable name="target">
+              <type><INT /></type>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="TcHmiSymbol.Show" Value="" />
+                  </Attributes>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">Target number (0-4)</xhtml>
               </documentation>
             </variable>
           </struct>
@@ -396,6 +715,21 @@
                 <xhtml xmlns="http://www.w3.org/1999/xhtml"></xhtml>
               </documentation>
             </variable>
+            <variable name="actNorthAngle">
+              <type><LREAL /></type>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="OPC.UA.DA" Value="1" />
+                    <Attribute Name="OPC.UA.DA.Access" Value="1" />
+                    <Attribute Name="TcHmiSymbol.Show" Value="" />
+                  </Attributes>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"></xhtml>
+              </documentation>
+            </variable>
             <variable name="state">
               <type><derived name="GuidingStates" /></type>
               <addData>
@@ -411,7 +745,22 @@
                 <xhtml xmlns="http://www.w3.org/1999/xhtml"></xhtml>
               </documentation>
             </variable>
-            <variable name="centroidXAbsCoo">
+            <variable name="acqIteration">
+              <type><UDINT /></type>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="OPC.UA.DA" Value="1" />
+                    <Attribute Name="OPC.UA.DA.Access" Value="1" />
+                    <Attribute Name="TcHmiSymbol.Show" Value="" />
+                  </Attributes>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"></xhtml>
+              </documentation>
+            </variable>
+            <variable name="targetX">
               <type><LREAL /></type>
               <addData>
                 <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
@@ -426,7 +775,7 @@
                 <xhtml xmlns="http://www.w3.org/1999/xhtml"></xhtml>
               </documentation>
             </variable>
-            <variable name="centroidYAbsCoo">
+            <variable name="targetY">
               <type><LREAL /></type>
               <addData>
                 <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
@@ -441,7 +790,22 @@
                 <xhtml xmlns="http://www.w3.org/1999/xhtml"></xhtml>
               </documentation>
             </variable>
-            <variable name="centroidXRelCoo">
+            <variable name="centroidValid">
+              <type><BOOL /></type>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="OPC.UA.DA" Value="1" />
+                    <Attribute Name="OPC.UA.DA.Access" Value="1" />
+                    <Attribute Name="TcHmiSymbol.Show" Value="" />
+                  </Attributes>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"></xhtml>
+              </documentation>
+            </variable>
+            <variable name="centroidX">
               <type><LREAL /></type>
               <addData>
                 <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
@@ -456,7 +820,7 @@
                 <xhtml xmlns="http://www.w3.org/1999/xhtml"></xhtml>
               </documentation>
             </variable>
-            <variable name="centroidYRelCoo">
+            <variable name="centroidY">
               <type><LREAL /></type>
               <addData>
                 <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
@@ -471,8 +835,98 @@
                 <xhtml xmlns="http://www.w3.org/1999/xhtml"></xhtml>
               </documentation>
             </variable>
-            <variable name="actNorthAngle">
+            <variable name="errorX">
               <type><LREAL /></type>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="OPC.UA.DA" Value="1" />
+                    <Attribute Name="OPC.UA.DA.Access" Value="1" />
+                    <Attribute Name="TcHmiSymbol.Show" Value="" />
+                  </Attributes>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"></xhtml>
+              </documentation>
+            </variable>
+            <variable name="errorY">
+              <type><LREAL /></type>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="OPC.UA.DA" Value="1" />
+                    <Attribute Name="OPC.UA.DA.Access" Value="1" />
+                    <Attribute Name="TcHmiSymbol.Show" Value="" />
+                  </Attributes>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"></xhtml>
+              </documentation>
+            </variable>
+            <variable name="errorAzi">
+              <type><LREAL /></type>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="OPC.UA.DA" Value="1" />
+                    <Attribute Name="OPC.UA.DA.Access" Value="1" />
+                    <Attribute Name="TcHmiSymbol.Show" Value="" />
+                  </Attributes>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"></xhtml>
+              </documentation>
+            </variable>
+            <variable name="errorEle">
+              <type><LREAL /></type>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="OPC.UA.DA" Value="1" />
+                    <Attribute Name="OPC.UA.DA.Access" Value="1" />
+                    <Attribute Name="TcHmiSymbol.Show" Value="" />
+                  </Attributes>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"></xhtml>
+              </documentation>
+            </variable>
+            <variable name="piResultTelAzi">
+              <type><derived name="GuidingPiResult" /></type>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="OPC.UA.DA" Value="1" />
+                    <Attribute Name="OPC.UA.DA.Access" Value="1" />
+                    <Attribute Name="TcHmiSymbol.Show" Value="" />
+                  </Attributes>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"></xhtml>
+              </documentation>
+            </variable>
+            <variable name="piResultTelEle">
+              <type><derived name="GuidingPiResult" /></type>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="OPC.UA.DA" Value="1" />
+                    <Attribute Name="OPC.UA.DA.Access" Value="1" />
+                    <Attribute Name="TcHmiSymbol.Show" Value="" />
+                  </Attributes>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"></xhtml>
+              </documentation>
+            </variable>
+            <variable name="piAveragerTelFramesUsed">
+              <type><UDINT /></type>
               <addData>
                 <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
                   <Attributes>
@@ -719,6 +1173,20 @@
                 <xhtml xmlns="http://www.w3.org/1999/xhtml">Current status description</xhtml>
               </documentation>
             </variable>
+            <variable name="actNorthAngle">
+              <type><LREAL /></type>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="OPC.UA.DA" Value="1" />
+                    <Attribute Name="OPC.UA.DA.Access" Value="1" />
+                  </Attributes>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">Actual North angle in degrees</xhtml>
+              </documentation>
+            </variable>
             <variable name="state">
               <type><derived name="GuidingStates" /></type>
               <addData>
@@ -733,8 +1201,8 @@
                 <xhtml xmlns="http://www.w3.org/1999/xhtml">Actual guiding state</xhtml>
               </documentation>
             </variable>
-            <variable name="centroidXAbsCoo">
-              <type><LREAL /></type>
+            <variable name="acqIteration">
+              <type><UDINT /></type>
               <addData>
                 <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
                   <Attributes>
@@ -744,10 +1212,10 @@
                 </data>
               </addData>
               <documentation>
-                <xhtml xmlns="http://www.w3.org/1999/xhtml">Centroid X absolute coordinate</xhtml>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">Actual acquisition iteration (starting with 1)</xhtml>
               </documentation>
             </variable>
-            <variable name="centroidYAbsCoo">
+            <variable name="targetX">
               <type><LREAL /></type>
               <addData>
                 <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
@@ -758,10 +1226,10 @@
                 </data>
               </addData>
               <documentation>
-                <xhtml xmlns="http://www.w3.org/1999/xhtml">Centroid Y absolute coordinate</xhtml>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">Target X absolute coordinate, in pixels</xhtml>
               </documentation>
             </variable>
-            <variable name="centroidXRelCoo">
+            <variable name="targetY">
               <type><LREAL /></type>
               <addData>
                 <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
@@ -772,11 +1240,11 @@
                 </data>
               </addData>
               <documentation>
-                <xhtml xmlns="http://www.w3.org/1999/xhtml">Centroid X relative coordinate</xhtml>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">Target Y absolute coordinate, in pixels</xhtml>
               </documentation>
             </variable>
-            <variable name="centroidYRelCoo">
-              <type><LREAL /></type>
+            <variable name="centroidValid">
+              <type><BOOL /></type>
               <addData>
                 <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
                   <Attributes>
@@ -786,10 +1254,10 @@
                 </data>
               </addData>
               <documentation>
-                <xhtml xmlns="http://www.w3.org/1999/xhtml">Centroid Y relative coordinate</xhtml>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">TRUE if the centroid is valid, FALSE if not</xhtml>
               </documentation>
             </variable>
-            <variable name="actNorthAngle">
+            <variable name="centroidX">
               <type><LREAL /></type>
               <addData>
                 <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
@@ -800,7 +1268,119 @@
                 </data>
               </addData>
               <documentation>
-                <xhtml xmlns="http://www.w3.org/1999/xhtml">Actual North angle in degrees</xhtml>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">Centroid X absolute coordinate, in pixels</xhtml>
+              </documentation>
+            </variable>
+            <variable name="centroidY">
+              <type><LREAL /></type>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="OPC.UA.DA" Value="1" />
+                    <Attribute Name="OPC.UA.DA.Access" Value="1" />
+                  </Attributes>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">Centroid Y absolute coordinate, in pixels</xhtml>
+              </documentation>
+            </variable>
+            <variable name="errorX">
+              <type><LREAL /></type>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="OPC.UA.DA" Value="1" />
+                    <Attribute Name="OPC.UA.DA.Access" Value="1" />
+                  </Attributes>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">CentroidX - TargetX</xhtml>
+              </documentation>
+            </variable>
+            <variable name="errorY">
+              <type><LREAL /></type>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="OPC.UA.DA" Value="1" />
+                    <Attribute Name="OPC.UA.DA.Access" Value="1" />
+                  </Attributes>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">CentroidY - TargetY</xhtml>
+              </documentation>
+            </variable>
+            <variable name="errorAzi">
+              <type><LREAL /></type>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="OPC.UA.DA" Value="1" />
+                    <Attribute Name="OPC.UA.DA.Access" Value="1" />
+                  </Attributes>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">Error in azimuth, in arcsec</xhtml>
+              </documentation>
+            </variable>
+            <variable name="errorEle">
+              <type><LREAL /></type>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="OPC.UA.DA" Value="1" />
+                    <Attribute Name="OPC.UA.DA.Access" Value="1" />
+                  </Attributes>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">Error in altitude, in arcsec</xhtml>
+              </documentation>
+            </variable>
+            <variable name="piResultTelAzi">
+              <type><derived name="GuidingPiResult" /></type>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="OPC.UA.DA" Value="1" />
+                    <Attribute Name="OPC.UA.DA.Access" Value="1" />
+                  </Attributes>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">Result of the PI controller for telescope-only in azimuth</xhtml>
+              </documentation>
+            </variable>
+            <variable name="piResultTelEle">
+              <type><derived name="GuidingPiResult" /></type>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="OPC.UA.DA" Value="1" />
+                    <Attribute Name="OPC.UA.DA.Access" Value="1" />
+                  </Attributes>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">Result of the PI controller for telescope-only in altitude</xhtml>
+              </documentation>
+            </variable>
+            <variable name="piAveragerTelFramesUsed">
+              <type><UDINT /></type>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="OPC.UA.DA" Value="1" />
+                    <Attribute Name="OPC.UA.DA.Access" Value="1" />
+                  </Attributes>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">Number of frames used for the telescope-only error averager</xhtml>
               </documentation>
             </variable>
             <variable name="stat">
@@ -1023,12 +1603,21 @@ THIS^.proc.setCameraParamSet._copyFromModel_GuidingCameraParamSetProcess( model 
               <body>
                 <ST>
                   <xhtml xmlns="http://www.w3.org/1999/xhtml">model.actualStatus := THIS^.actualStatus;
-model.state := THIS^.state;
-model.centroidXAbsCoo := THIS^.centroidXAbsCoo;
-model.centroidYAbsCoo := THIS^.centroidYAbsCoo;
-model.centroidXRelCoo := THIS^.centroidXRelCoo;
-model.centroidYRelCoo := THIS^.centroidYRelCoo;
 model.actNorthAngle := THIS^.actNorthAngle;
+model.state := THIS^.state;
+model.acqIteration := THIS^.acqIteration;
+model.targetX := THIS^.targetX;
+model.targetY := THIS^.targetY;
+model.centroidValid := THIS^.centroidValid;
+model.centroidX := THIS^.centroidX;
+model.centroidY := THIS^.centroidY;
+model.errorX := THIS^.errorX;
+model.errorY := THIS^.errorY;
+model.errorAzi := THIS^.errorAzi;
+model.errorEle := THIS^.errorEle;
+model.piResultTelAzi := THIS^.piResultTelAzi;
+model.piResultTelEle := THIS^.piResultTelEle;
+model.piAveragerTelFramesUsed := THIS^.piAveragerTelFramesUsed;
 model.stat := THIS^.stat;
 THIS^.proc.initialize._copyToModel_Process( model := model.proc.initialize );
 THIS^.proc.reset._copyToModel_Process( model := model.proc.reset );
@@ -1092,7 +1681,10 @@ THIS^.proc.setCameraParamSet._copyToModel_GuidingCameraParamSetProcess( model :=
         <body>
           <ST>
             <xhtml xmlns="http://www.w3.org/1999/xhtml">IF do_request OR atomic.request THEN
-    do_request_result := request( vMag := set.vMag );
+    do_request_result := request(
+    vMag := set.vMag,
+    target := set.target,
+    doGuide := set.doGuide);
     do_request := FALSE;
     atomic.request := FALSE;
 END_IF;
@@ -1117,6 +1709,30 @@ SUPER^();
                       <xhtml xmlns="http://www.w3.org/1999/xhtml">Visual magnitude of target</xhtml>
                     </documentation>
                   </variable>
+                  <variable name="target">
+                    <type><INT /></type>
+                    <addData>
+                      <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                        <Attributes>
+                        </Attributes>
+                      </data>
+                    </addData>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml">Target number (0-4)</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="doGuide">
+                    <type><BOOL /></type>
+                    <addData>
+                      <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                        <Attributes>
+                        </Attributes>
+                      </data>
+                    </addData>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml">TRUE if guiding should be started after acquisition, FALSE if not</xhtml>
+                    </documentation>
+                  </variable>
                 </inputVars>
                 <outputVars>
                 </outputVars>
@@ -1135,6 +1751,8 @@ SUPER^();
               <body>
                 <ST>
                   <xhtml xmlns="http://www.w3.org/1999/xhtml">THIS^.get.vMag := vMag;
+THIS^.get.target := target;
+THIS^.get.doGuide := doGuide;
 IF THIS^.atomic.request THEN
     THIS^.stat.handle := THIS^.atomic.handle;
 ELSE
@@ -1164,6 +1782,30 @@ THIS^.stat.health := HealthStatus.good;
                       <xhtml xmlns="http://www.w3.org/1999/xhtml">Visual magnitude of target</xhtml>
                     </documentation>
                   </variable>
+                  <variable name="target">
+                    <type><INT /></type>
+                    <addData>
+                      <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                        <Attributes>
+                        </Attributes>
+                      </data>
+                    </addData>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml">Target number (0-4)</xhtml>
+                    </documentation>
+                  </variable>
+                  <variable name="doGuide">
+                    <type><BOOL /></type>
+                    <addData>
+                      <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                        <Attributes>
+                        </Attributes>
+                      </data>
+                    </addData>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml">TRUE if guiding should be started after acquisition, FALSE if not</xhtml>
+                    </documentation>
+                  </variable>
                 </inputVars>
                 <outputVars>
                 </outputVars>
@@ -1183,7 +1825,10 @@ THIS^.stat.health := HealthStatus.good;
                 <ST>
                   <xhtml xmlns="http://www.w3.org/1999/xhtml">IF THIS^.stat.enabled = EnabledStatus.enabled THEN
     request := RequestResults.ACCEPTED;
-    THIS^.start( vMag := vMag );
+    THIS^.start(
+        vMag := vMag,
+        target := target,
+        doGuide := doGuide);
 ELSE
     request := RequestResults.REJECTED;
     IF THIS^.atomic.request THEN
@@ -1326,7 +1971,9 @@ SUPER^._copyToModel_BaseProcess( model := model );
         <body>
           <ST>
             <xhtml xmlns="http://www.w3.org/1999/xhtml">IF do_request OR atomic.request THEN
-    do_request_result := request( vMag := set.vMag );
+    do_request_result := request(
+    vMag := set.vMag,
+    target := set.target);
     do_request := FALSE;
     atomic.request := FALSE;
 END_IF;
@@ -1351,6 +1998,18 @@ SUPER^();
                       <xhtml xmlns="http://www.w3.org/1999/xhtml">Visual magnitude of target</xhtml>
                     </documentation>
                   </variable>
+                  <variable name="target">
+                    <type><INT /></type>
+                    <addData>
+                      <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                        <Attributes>
+                        </Attributes>
+                      </data>
+                    </addData>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml">Target number (0-4)</xhtml>
+                    </documentation>
+                  </variable>
                 </inputVars>
                 <outputVars>
                 </outputVars>
@@ -1369,6 +2028,7 @@ SUPER^();
               <body>
                 <ST>
                   <xhtml xmlns="http://www.w3.org/1999/xhtml">THIS^.get.vMag := vMag;
+THIS^.get.target := target;
 IF THIS^.atomic.request THEN
     THIS^.stat.handle := THIS^.atomic.handle;
 ELSE
@@ -1398,6 +2058,18 @@ THIS^.stat.health := HealthStatus.good;
                       <xhtml xmlns="http://www.w3.org/1999/xhtml">Visual magnitude of target</xhtml>
                     </documentation>
                   </variable>
+                  <variable name="target">
+                    <type><INT /></type>
+                    <addData>
+                      <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                        <Attributes>
+                        </Attributes>
+                      </data>
+                    </addData>
+                    <documentation>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml">Target number (0-4)</xhtml>
+                    </documentation>
+                  </variable>
                 </inputVars>
                 <outputVars>
                 </outputVars>
@@ -1417,7 +2089,9 @@ THIS^.stat.health := HealthStatus.good;
                 <ST>
                   <xhtml xmlns="http://www.w3.org/1999/xhtml">IF THIS^.stat.enabled = EnabledStatus.enabled THEN
     request := RequestResults.ACCEPTED;
-    THIS^.start( vMag := vMag );
+    THIS^.start(
+        vMag := vMag,
+        target := target);
 ELSE
     request := RequestResults.REJECTED;
     IF THIS^.atomic.request THEN
@@ -1781,11 +2455,17 @@ SUPER^._copyToModel_BaseProcess( model := model );
             </Object>
           </Folder>
           <Folder Name="Configs">
+            <Object Name="GuidingErrorAveragerConfig">
+            </Object>
+            <Object Name="GuidingPiConfig">
+            </Object>
             <Object Name="GuidingConfig">
             </Object>
           </Folder>
           <Folder Name="Structs">
             <Object Name="GuidingSummary">
+            </Object>
+            <Object Name="GuidingPiResult">
             </Object>
           </Folder>
           <Folder Name="Processes">
