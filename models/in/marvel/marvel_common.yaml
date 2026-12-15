@@ -2180,6 +2180,17 @@
         - FIND_BRIGHTEST_STAR
         - FIND_CENTER_OF_MASS
 
+
+  ########################################################################################################################
+  # GigECameraProcessingParams
+  ########################################################################################################################
+  !STRUCT GigECameraProcessingParams:
+    items:
+        algo            : { type: GigECameraProcessingAlgorithms, comment: "Algorithm to use for the processing" }
+        targetX         : { type: t_double                      , comment: "Target X position in pixels" }
+        targetY         : { type: t_double                      , comment: "Target Y position in pixels" }
+
+
   ########################################################################################################################
   # GigECameraProcessingStatus
   ########################################################################################################################
@@ -2194,12 +2205,20 @@
   ########################################################################################################################
   !STRUCT GigECameraProcessingResult:
     items:
-        frameCounter    : { type: t_uint32, comment: "Frame counter of the processed frame" }
-        algo            : { type: GigECameraProcessingAlgorithms, comment: "Algorithm that was used to process the frame" } 
-        status          : { type: GigECameraProcessingStatus, comment: "Status of the processing result" }
-        x               : { type: t_double, comment: "X coordinate of the result" }
-        y               : { type: t_double, comment: "Y coordinate of the result" }
-        fwhm            : { type: t_double, comment: "Full Width at Half Maximum of the result" }
+        frameCounter      : { type: t_uint32, comment: "Frame counter of the processed frame" }
+        processingParams  : { type: GigECameraProcessingParams, comment: "Parameters used to process the frame" }
+        status            : { type: GigECameraProcessingStatus, comment: "Status of the processing result" }
+        x                 : { type: t_double, comment: "X coordinate of the result" }
+        y                 : { type: t_double, comment: "Y coordinate of the result" }
+        offsetX           : { type: t_double, comment: "X offset from the target position" }
+        offsetY           : { type: t_double, comment: "Y offset from the target position" }
+        offsetRa          : { type: t_double, comment: "Alpha offset from the target position" }
+        offsetDec         : { type: t_double, comment: "Delta offset from the target position" }
+        offsetAzi         : { type: t_double, comment: "Azimuth offset from the target position" }
+        offsetEle         : { type: t_double, comment: "Elevation offset from the target position" }
+        deltaRa           : { type: t_double, comment: "RA coordinate difference (star - target) [arcsec], = offsetRa / cos(Dec): add to the current RA" }
+        deltaDec          : { type: t_double, comment: "Dec coordinate difference (star - target) [arcsec]: add to the current Dec" }
+        fwhm              : { type: t_double, comment: "Full Width at Half Maximum of the result" }
 
   ########################################################################################################################
   # GigECameraTriggerProcess
@@ -2207,7 +2226,7 @@
   !PROCESS GigECameraTriggerProcess:
     extends: BaseProcess
     arguments:
-      processingAlgo : { type: GigECameraProcessingAlgorithms            , comment: "Algorithm to use for the trigger" }
+      processingParams : { type: GigECameraProcessingParams            , comment: "Parameters to use for the trigger" }
 
 
   ########################################################################################################################
@@ -2218,7 +2237,7 @@
     arguments:
       count          : { type: t_uint32                              , comment: "Number of triggers to send" }
       multiAlgo      : { type: GigECameraMultiTriggerAlgorithms      , comment: "Algorithm to use for the multi-trigger" }
-      processingAlgo : { type: GigECameraProcessingAlgorithms        , comment: "Action to perform on the acquired image" }
+      processingParams : { type: GigECameraProcessingParams            , comment: "Parameters to use for the processing" }
 
   ########################################################################################################################
   # GigECamera
@@ -2236,7 +2255,7 @@
           channelOpen                     : { type: t_bool                                      , comment: "Is the camera's control channel open?"}
           acquiring                       : { type: t_bool                                      , comment: "Is the camera acquiring frames?"}
           # processing
-          processingAlgo                  : { type: GigECameraProcessingAlgorithms              , comment: "Algorithm to use for the processing"}
+          processingParams                : { type: GigECameraProcessingParams                  , comment: "Parameters to use for the processing"}
           processingResult                : { type: GigECameraProcessingResult                  , comment: "Result of the processing action"}
           # multi triggering
           actualMultiTriggerNumber        : { type: t_uint32                                    , comment: "Number of triggers sent for the current multi-trigger process"}

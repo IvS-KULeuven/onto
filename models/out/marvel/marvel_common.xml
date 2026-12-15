@@ -4445,6 +4445,51 @@
           </struct>
         </baseType>
       </dataType>
+      <dataType name="GigECameraProcessingParams">
+        <baseType>
+          <struct>
+            <variable name="algo">
+              <type><derived name="GigECameraProcessingAlgorithms" /></type>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="TcHmiSymbol.Show" Value="" />
+                  </Attributes>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">Algorithm to use for the processing</xhtml>
+              </documentation>
+            </variable>
+            <variable name="targetX">
+              <type><LREAL /></type>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="TcHmiSymbol.Show" Value="" />
+                  </Attributes>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">Target X position in pixels</xhtml>
+              </documentation>
+            </variable>
+            <variable name="targetY">
+              <type><LREAL /></type>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="TcHmiSymbol.Show" Value="" />
+                  </Attributes>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">Target Y position in pixels</xhtml>
+              </documentation>
+            </variable>
+          </struct>
+        </baseType>
+      </dataType>
       <dataType name="GigECameraProcessingResult">
         <baseType>
           <struct>
@@ -4461,8 +4506,8 @@
                 <xhtml xmlns="http://www.w3.org/1999/xhtml">Frame counter of the processed frame</xhtml>
               </documentation>
             </variable>
-            <variable name="algo">
-              <type><derived name="GigECameraProcessingAlgorithms" /></type>
+            <variable name="processingParams">
+              <type><derived name="GigECameraProcessingParams" /></type>
               <addData>
                 <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
                   <Attributes>
@@ -4471,7 +4516,7 @@
                 </data>
               </addData>
               <documentation>
-                <xhtml xmlns="http://www.w3.org/1999/xhtml">Algorithm that was used to process the frame</xhtml>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">Parameters used to process the frame</xhtml>
               </documentation>
             </variable>
             <variable name="status">
@@ -4511,6 +4556,110 @@
               </addData>
               <documentation>
                 <xhtml xmlns="http://www.w3.org/1999/xhtml">Y coordinate of the result</xhtml>
+              </documentation>
+            </variable>
+            <variable name="offsetX">
+              <type><LREAL /></type>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="TcHmiSymbol.Show" Value="" />
+                  </Attributes>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">X offset from the target position</xhtml>
+              </documentation>
+            </variable>
+            <variable name="offsetY">
+              <type><LREAL /></type>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="TcHmiSymbol.Show" Value="" />
+                  </Attributes>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">Y offset from the target position</xhtml>
+              </documentation>
+            </variable>
+            <variable name="offsetRa">
+              <type><LREAL /></type>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="TcHmiSymbol.Show" Value="" />
+                  </Attributes>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">Alpha offset from the target position</xhtml>
+              </documentation>
+            </variable>
+            <variable name="offsetDec">
+              <type><LREAL /></type>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="TcHmiSymbol.Show" Value="" />
+                  </Attributes>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">Delta offset from the target position</xhtml>
+              </documentation>
+            </variable>
+            <variable name="offsetAzi">
+              <type><LREAL /></type>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="TcHmiSymbol.Show" Value="" />
+                  </Attributes>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">Azimuth offset from the target position</xhtml>
+              </documentation>
+            </variable>
+            <variable name="offsetEle">
+              <type><LREAL /></type>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="TcHmiSymbol.Show" Value="" />
+                  </Attributes>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">Elevation offset from the target position</xhtml>
+              </documentation>
+            </variable>
+            <variable name="deltaRa">
+              <type><LREAL /></type>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="TcHmiSymbol.Show" Value="" />
+                  </Attributes>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">RA coordinate difference (star - target) [arcsec], = offsetRa / cos(Dec): add to the current RA</xhtml>
+              </documentation>
+            </variable>
+            <variable name="deltaDec">
+              <type><LREAL /></type>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="TcHmiSymbol.Show" Value="" />
+                  </Attributes>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">Dec coordinate difference (star - target) [arcsec]: add to the current Dec</xhtml>
               </documentation>
             </variable>
             <variable name="fwhm">
@@ -5762,8 +5911,8 @@
       <dataType name="GigECameraTriggerProcessArgs">
         <baseType>
           <struct>
-            <variable name="processingAlgo">
-              <type><derived name="GigECameraProcessingAlgorithms" /></type>
+            <variable name="processingParams">
+              <type><derived name="GigECameraProcessingParams" /></type>
               <addData>
                 <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
                   <Attributes>
@@ -5772,7 +5921,7 @@
                 </data>
               </addData>
               <documentation>
-                <xhtml xmlns="http://www.w3.org/1999/xhtml">Algorithm to use for the trigger</xhtml>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">Parameters to use for the trigger</xhtml>
               </documentation>
             </variable>
           </struct>
@@ -5807,8 +5956,8 @@
                 <xhtml xmlns="http://www.w3.org/1999/xhtml">Algorithm to use for the multi-trigger</xhtml>
               </documentation>
             </variable>
-            <variable name="processingAlgo">
-              <type><derived name="GigECameraProcessingAlgorithms" /></type>
+            <variable name="processingParams">
+              <type><derived name="GigECameraProcessingParams" /></type>
               <addData>
                 <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
                   <Attributes>
@@ -5817,7 +5966,7 @@
                 </data>
               </addData>
               <documentation>
-                <xhtml xmlns="http://www.w3.org/1999/xhtml">Action to perform on the acquired image</xhtml>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">Parameters to use for the processing</xhtml>
               </documentation>
             </variable>
           </struct>
@@ -8424,8 +8573,8 @@
                 <xhtml xmlns="http://www.w3.org/1999/xhtml"></xhtml>
               </documentation>
             </variable>
-            <variable name="processingAlgo">
-              <type><derived name="GigECameraProcessingAlgorithms" /></type>
+            <variable name="processingParams">
+              <type><derived name="GigECameraProcessingParams" /></type>
               <addData>
                 <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
                   <Attributes>
@@ -18421,8 +18570,8 @@ THIS^.proc.diagnostics._copyToModel_ModbusRTUBusDiagnosticsProcess( model := mod
                 <xhtml xmlns="http://www.w3.org/1999/xhtml">Is the camera acquiring frames?</xhtml>
               </documentation>
             </variable>
-            <variable name="processingAlgo">
-              <type><derived name="GigECameraProcessingAlgorithms" /></type>
+            <variable name="processingParams">
+              <type><derived name="GigECameraProcessingParams" /></type>
               <addData>
                 <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
                   <Attributes>
@@ -18432,7 +18581,7 @@ THIS^.proc.diagnostics._copyToModel_ModbusRTUBusDiagnosticsProcess( model := mod
                 </data>
               </addData>
               <documentation>
-                <xhtml xmlns="http://www.w3.org/1999/xhtml">Algorithm to use for the processing</xhtml>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">Parameters to use for the processing</xhtml>
               </documentation>
             </variable>
             <variable name="processingResult">
@@ -18909,7 +19058,7 @@ model.loopCounter := THIS^.loopCounter;
 model.loopSuccessCounter := THIS^.loopSuccessCounter;
 model.channelOpen := THIS^.channelOpen;
 model.acquiring := THIS^.acquiring;
-model.processingAlgo := THIS^.processingAlgo;
+model.processingParams := THIS^.processingParams;
 model.processingResult := THIS^.processingResult;
 model.actualMultiTriggerNumber := THIS^.actualMultiTriggerNumber;
 model.maxMultiTriggerNumber := THIS^.maxMultiTriggerNumber;
@@ -28878,7 +29027,7 @@ SUPER^._copyToModel_BaseProcess( model := model );
         <body>
           <ST>
             <xhtml xmlns="http://www.w3.org/1999/xhtml">IF do_request OR atomic.request THEN
-    do_request_result := request( processingAlgo := set.processingAlgo );
+    do_request_result := request( processingParams := set.processingParams );
     do_request := FALSE;
     atomic.request := FALSE;
 END_IF;
@@ -28891,8 +29040,8 @@ SUPER^();
             <Method name="start">
               <interface>
                 <inputVars>
-                  <variable name="processingAlgo">
-                    <type><derived name="GigECameraProcessingAlgorithms" /></type>
+                  <variable name="processingParams">
+                    <type><derived name="GigECameraProcessingParams" /></type>
                     <addData>
                       <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
                         <Attributes>
@@ -28900,7 +29049,7 @@ SUPER^();
                       </data>
                     </addData>
                     <documentation>
-                      <xhtml xmlns="http://www.w3.org/1999/xhtml">Algorithm to use for the trigger</xhtml>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml">Parameters to use for the trigger</xhtml>
                     </documentation>
                   </variable>
                 </inputVars>
@@ -28920,7 +29069,7 @@ SUPER^();
               </interface>
               <body>
                 <ST>
-                  <xhtml xmlns="http://www.w3.org/1999/xhtml">THIS^.get.processingAlgo := processingAlgo;
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml">THIS^.get.processingParams := processingParams;
 IF THIS^.atomic.request THEN
     THIS^.stat.handle := THIS^.atomic.handle;
 ELSE
@@ -28938,8 +29087,8 @@ THIS^.stat.health := HealthStatus.good;
               <interface>
                 <returnType><derived name="RequestResults" /></returnType>
                 <inputVars>
-                  <variable name="processingAlgo">
-                    <type><derived name="GigECameraProcessingAlgorithms" /></type>
+                  <variable name="processingParams">
+                    <type><derived name="GigECameraProcessingParams" /></type>
                     <addData>
                       <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
                         <Attributes>
@@ -28947,7 +29096,7 @@ THIS^.stat.health := HealthStatus.good;
                       </data>
                     </addData>
                     <documentation>
-                      <xhtml xmlns="http://www.w3.org/1999/xhtml">Algorithm to use for the trigger</xhtml>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml">Parameters to use for the trigger</xhtml>
                     </documentation>
                   </variable>
                 </inputVars>
@@ -28969,7 +29118,7 @@ THIS^.stat.health := HealthStatus.good;
                 <ST>
                   <xhtml xmlns="http://www.w3.org/1999/xhtml">IF THIS^.stat.enabled = EnabledStatus.enabled THEN
     request := RequestResults.ACCEPTED;
-    THIS^.start( processingAlgo := processingAlgo );
+    THIS^.start( processingParams := processingParams );
 ELSE
     request := RequestResults.REJECTED;
     IF THIS^.atomic.request THEN
@@ -29115,7 +29264,7 @@ SUPER^._copyToModel_BaseProcess( model := model );
     do_request_result := request(
     count := set.count,
     multiAlgo := set.multiAlgo,
-    processingAlgo := set.processingAlgo);
+    processingParams := set.processingParams);
     do_request := FALSE;
     atomic.request := FALSE;
 END_IF;
@@ -29152,8 +29301,8 @@ SUPER^();
                       <xhtml xmlns="http://www.w3.org/1999/xhtml">Algorithm to use for the multi-trigger</xhtml>
                     </documentation>
                   </variable>
-                  <variable name="processingAlgo">
-                    <type><derived name="GigECameraProcessingAlgorithms" /></type>
+                  <variable name="processingParams">
+                    <type><derived name="GigECameraProcessingParams" /></type>
                     <addData>
                       <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
                         <Attributes>
@@ -29161,7 +29310,7 @@ SUPER^();
                       </data>
                     </addData>
                     <documentation>
-                      <xhtml xmlns="http://www.w3.org/1999/xhtml">Action to perform on the acquired image</xhtml>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml">Parameters to use for the processing</xhtml>
                     </documentation>
                   </variable>
                 </inputVars>
@@ -29183,7 +29332,7 @@ SUPER^();
                 <ST>
                   <xhtml xmlns="http://www.w3.org/1999/xhtml">THIS^.get.count := count;
 THIS^.get.multiAlgo := multiAlgo;
-THIS^.get.processingAlgo := processingAlgo;
+THIS^.get.processingParams := processingParams;
 IF THIS^.atomic.request THEN
     THIS^.stat.handle := THIS^.atomic.handle;
 ELSE
@@ -29225,8 +29374,8 @@ THIS^.stat.health := HealthStatus.good;
                       <xhtml xmlns="http://www.w3.org/1999/xhtml">Algorithm to use for the multi-trigger</xhtml>
                     </documentation>
                   </variable>
-                  <variable name="processingAlgo">
-                    <type><derived name="GigECameraProcessingAlgorithms" /></type>
+                  <variable name="processingParams">
+                    <type><derived name="GigECameraProcessingParams" /></type>
                     <addData>
                       <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
                         <Attributes>
@@ -29234,7 +29383,7 @@ THIS^.stat.health := HealthStatus.good;
                       </data>
                     </addData>
                     <documentation>
-                      <xhtml xmlns="http://www.w3.org/1999/xhtml">Action to perform on the acquired image</xhtml>
+                      <xhtml xmlns="http://www.w3.org/1999/xhtml">Parameters to use for the processing</xhtml>
                     </documentation>
                   </variable>
                 </inputVars>
@@ -29259,7 +29408,7 @@ THIS^.stat.health := HealthStatus.good;
     THIS^.start(
         count := count,
         multiAlgo := multiAlgo,
-        processingAlgo := processingAlgo);
+        processingParams := processingParams);
 ELSE
     request := RequestResults.REJECTED;
     IF THIS^.atomic.request THEN
@@ -30219,6 +30368,8 @@ SUPER^._copyToModel_BaseProcess( model := model );
             <Object Name="ConfigManagerSummary">
             </Object>
             <Object Name="MercatorMeteoExchange">
+            </Object>
+            <Object Name="GigECameraProcessingParams">
             </Object>
             <Object Name="GigECameraProcessingResult">
             </Object>
