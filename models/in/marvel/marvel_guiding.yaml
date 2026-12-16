@@ -48,6 +48,7 @@
           initGainAnalog            : { type: t_double                  , comment: "Initial analog gain" }
           targetsX                  : { type: !ARRAY [0, 4, t_double ]  , comment: "X coordinates of the guiding targets (numbers 0 to 4) in pixels" }
           targetsY                  : { type: !ARRAY [0, 4, t_double ]  , comment: "Y coordinates of the guiding targets (numbers 0 to 4) in pixels" }
+          targetsName               : { type: !ARRAY [0, 4, t_string ]  , comment: "Names of the guiding targets (numbers 0 to 4)" }
           acqMaxError               : { type: t_double                  , comment: "Maximum allowed acquisition error (in pixels)" }
           acqMaxTimeSec             : { type: t_double                  , comment: "Maximum allowed acquisition time (in seconds)" }
           piTelAzi                  : { type: GuidingPiConfig           , comment: "Guiding with telescope-only in azi" } 
@@ -56,6 +57,7 @@
           piTtTilt                  : { type: GuidingPiConfig           , comment: "Guiding with tip-tilt, command to the mirror in tilt direction" }
           piTtAzi                   : { type: GuidingPiConfig           , comment: "Guiding with tip-tilt, offload command to the telescope in azi" }
           piTtEle                   : { type: GuidingPiConfig           , comment: "Guiding with tip-tilt, offload command to the telescope in ele" }
+          telOnly                   : { type: t_bool                    , comment: "TRUE if guiding should be done with telescope-only, FALSE if telescope + tip-tilt should be used" }
           
 
   ########################################################################################################################
@@ -145,19 +147,14 @@
           camera_ref                      : { type: marvel_common.GigECamera                  , comment: "Shared camera instance"}
           telescope_ref                   : { type: marvel_telescope.Telescope                , comment: "Shared telescope instance"}
           config_ref                      : { type: GuidingConfig                             , comment: "Active configuration of the guiding" }
+      variables_input_rw:
+          enablePulseAzi                  : { type: t_bool  , initial: !BOOL TRUE             , comment: "TRUE if pulse guide commands in azimuth should be sent to the telescope" }
+          enablePulseEle                  : { type: t_bool  , initial: !BOOL TRUE             , comment: "TRUE if pulse guide commands in elevation should be sent to the telescope" }
       variables_output:
-          actNorthAngle                   : { type: t_double                                  , comment: "Actual North angle in degrees" }
           state                           : { type: GuidingStates                             , comment: "Actual guiding state" }
           acqIteration                    : { type: t_uint32                                  , comment: "Actual acquisition iteration (starting with 1)" }
-          targetX                         : { type: t_double                                  , comment: "Target X absolute coordinate, in pixels" }
-          targetY                         : { type: t_double                                  , comment: "Target Y absolute coordinate, in pixels" }
-          centroidValid                   : { type: t_bool                                    , comment: "TRUE if the centroid is valid, FALSE if not" }
-          centroidX                       : { type: t_double                                  , comment: "Centroid X absolute coordinate, in pixels" }
-          centroidY                       : { type: t_double                                  , comment: "Centroid Y absolute coordinate, in pixels" }
-          errorX                          : { type: t_double                                  , comment: "CentroidX - TargetX" }
-          errorY                          : { type: t_double                                  , comment: "CentroidY - TargetY" }
-          errorAzi                        : { type: t_double                                  , comment: "Error in azimuth, in arcsec" }
-          errorEle                        : { type: t_double                                  , comment: "Error in altitude, in arcsec" }
+          vMag                            : { type: t_double, comment: "Visual magnitude of the target" }
+          target                          : { type: t_int16, comment: "Target number (0-4)" }
           piResultTelAzi                  : { type: GuidingPiResult                           , comment: "Result of the PI controller for telescope-only in azimuth" }
           piResultTelEle                  : { type: GuidingPiResult                           , comment: "Result of the PI controller for telescope-only in altitude" }
           piAveragerTelFramesUsed         : { type: t_uint32                                  , comment: "Number of frames used for the telescope-only error averager" }
