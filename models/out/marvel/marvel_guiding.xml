@@ -53,6 +53,8 @@
               <value name="INIT" value="0" />
               <value name="CONTINUOUS_IMAGING" value="1" />
               <value name="TRIGGER_IMAGING" value="2" />
+              <value name="GUIDING" value="3" />
+              <value name="TARGET_ACQUISITION" value="4" />
             </values>
           </enum>
         </baseType>
@@ -530,6 +532,7 @@
             </variable>
             <variable name="telOnly">
               <type><BOOL /></type>
+              <initialValue><simpleValue value="TRUE" /></initialValue>
               <addData>
                 <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
                   <Attributes>
@@ -539,6 +542,47 @@
               </addData>
               <documentation>
                 <xhtml xmlns="http://www.w3.org/1999/xhtml">TRUE if guiding should be done with telescope-only, FALSE if telescope + tip-tilt should be used</xhtml>
+              </documentation>
+            </variable>
+            <variable name="telAvg">
+              <type><derived name="GuidingErrorAveragerConfig" /></type>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="TcHmiSymbol.Show" Value="" />
+                  </Attributes>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">Error averager for telescope-only guiding</xhtml>
+              </documentation>
+            </variable>
+            <variable name="telGuideRate">
+              <type><LREAL /></type>
+              <initialValue><simpleValue value="2.5" /></initialValue>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="TcHmiSymbol.Show" Value="" />
+                  </Attributes>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">Guiding rate for telescope-only guiding [arcsec/s], sent to the mount when guiding starts</xhtml>
+              </documentation>
+            </variable>
+            <variable name="telGuideRateFactor">
+              <type><LREAL /></type>
+              <initialValue><simpleValue value="2.0" /></initialValue>
+              <addData>
+                <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
+                  <Attributes>
+                    <Attribute Name="TcHmiSymbol.Show" Value="" />
+                  </Attributes>
+                </data>
+              </addData>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml">Measured pulse guide speed divided by telGuideRate</xhtml>
               </documentation>
             </variable>
           </struct>
@@ -838,7 +882,7 @@
                 <xhtml xmlns="http://www.w3.org/1999/xhtml"></xhtml>
               </documentation>
             </variable>
-            <variable name="piResultTelAzi">
+            <variable name="piTelAziResult">
               <type><derived name="GuidingPiResult" /></type>
               <addData>
                 <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
@@ -853,7 +897,7 @@
                 <xhtml xmlns="http://www.w3.org/1999/xhtml"></xhtml>
               </documentation>
             </variable>
-            <variable name="piResultTelEle">
+            <variable name="piTelEleResult">
               <type><derived name="GuidingPiResult" /></type>
               <addData>
                 <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
@@ -868,7 +912,7 @@
                 <xhtml xmlns="http://www.w3.org/1999/xhtml"></xhtml>
               </documentation>
             </variable>
-            <variable name="piAveragerTelFramesUsed">
+            <variable name="piTelAvgFramesUsed">
               <type><UDINT /></type>
               <addData>
                 <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
@@ -1202,7 +1246,7 @@
                 <xhtml xmlns="http://www.w3.org/1999/xhtml">Target number (0-4)</xhtml>
               </documentation>
             </variable>
-            <variable name="piResultTelAzi">
+            <variable name="piTelAziResult">
               <type><derived name="GuidingPiResult" /></type>
               <addData>
                 <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
@@ -1216,7 +1260,7 @@
                 <xhtml xmlns="http://www.w3.org/1999/xhtml">Result of the PI controller for telescope-only in azimuth</xhtml>
               </documentation>
             </variable>
-            <variable name="piResultTelEle">
+            <variable name="piTelEleResult">
               <type><derived name="GuidingPiResult" /></type>
               <addData>
                 <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
@@ -1230,7 +1274,7 @@
                 <xhtml xmlns="http://www.w3.org/1999/xhtml">Result of the PI controller for telescope-only in altitude</xhtml>
               </documentation>
             </variable>
-            <variable name="piAveragerTelFramesUsed">
+            <variable name="piTelAvgFramesUsed">
               <type><UDINT /></type>
               <addData>
                 <data name="http://www.3s-software.com/plcopenxml/attributes" handleUnknown="implementation">
@@ -1379,7 +1423,7 @@ stat.busy := F_BusyStatus(
 proc.initialize( isEnabled := (NOT(stat.init = InitializationStatus.locked)) AND ((stat.init = InitializationStatus.shutdown) OR ((stat.init = InitializationStatus.initializingFailed) OR (stat.init = InitializationStatus.initialized))) );
 proc.reset( isEnabled := TRUE );
 proc.acquireTarget( isEnabled := TRUE );
-proc.startGuiding();
+proc.startGuiding( isEnabled := TRUE );
 proc.stop( isEnabled := TRUE );
 proc.setCameraParamSet( isEnabled := TRUE );
 </xhtml>
@@ -1472,9 +1516,9 @@ model.state := THIS^.state;
 model.acqIteration := THIS^.acqIteration;
 model.vMag := THIS^.vMag;
 model.target := THIS^.target;
-model.piResultTelAzi := THIS^.piResultTelAzi;
-model.piResultTelEle := THIS^.piResultTelEle;
-model.piAveragerTelFramesUsed := THIS^.piAveragerTelFramesUsed;
+model.piTelAziResult := THIS^.piTelAziResult;
+model.piTelEleResult := THIS^.piTelEleResult;
+model.piTelAvgFramesUsed := THIS^.piTelAvgFramesUsed;
 model.stat := THIS^.stat;
 THIS^.proc.initialize._copyToModel_Process( model := model.proc.initialize );
 THIS^.proc.reset._copyToModel_Process( model := model.proc.reset );
